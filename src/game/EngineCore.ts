@@ -1,5 +1,9 @@
 import { Application, Container, Assets, Texture } from 'pixi.js';
 
+function assetUrl(path: string): string {
+  return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+}
+
 export class EngineCore {
   public app!: Application;
   public worldStage!: Container;
@@ -8,13 +12,12 @@ export class EngineCore {
 
   static async preloadImages(): Promise<void> {
     const urls = [
-      '/images/office-interior.jpg',
-      '/images/art-gallery.jpg',
-      '/images/office-brick-wall.jpg',
-      '/images/museum-interior.jpg',
-      '/images/sprites.png',
-      '/images/elements.png',
-      '/images/background.png',
+      assetUrl('images/office-interior.jpg'),
+      assetUrl('images/art-gallery.jpg'),
+      assetUrl('images/office-brick-wall.jpg'),
+      assetUrl('images/museum-interior.jpg'),
+      assetUrl('images/sprites.png'),
+      assetUrl('images/background.png'),
     ];
     for (const url of urls) {
       const texture = await Assets.load(url);
@@ -22,8 +25,8 @@ export class EngineCore {
     }
   }
 
-  static getTexture(url: string): Texture {
-    return EngineCore.textures.get(url) || Texture.WHITE;
+  static getTexture(path: string): Texture {
+    return EngineCore.textures.get(assetUrl(path)) || Texture.WHITE;
   }
 
   public async boot(canvasRef: HTMLCanvasElement, wrapperRef: HTMLElement): Promise<void> {
