@@ -31,16 +31,52 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
     companyName: 'BandaPixels',
     roleTitle: 'Front-End Developer',
     timeframe: 'Jul 2021 – Aug 2023',
-    globalInfrastructure: ['Docker', 'GitHub Actions', 'GitLab CI', 'Jest', 'Cypress'],
+    globalInfrastructure: ['Docker', 'GitHub Actions', 'Jest', 'Cypress'],
     themeColor: 0x3b82f6,
-    summary: 'UI performance specialist who cut load times 45% and built full-stack features across e-commerce, security, and IoT domains.',
+    summary: 'Redesigned core architectures in React/Next.js, achieving 45% UI load reduction. Established testing protocols reducing regression bugs by 40%.',
     projects: [
+      {
+        id: 'bp-ui-optimization',
+        title: 'Core UI Architecture Redesign',
+        role: 'Frontend Performance Lead',
+        duration: '12 Months',
+        techStack: ['React', 'Next.js', 'TypeScript', 'Lighthouse'],
+        achievements: [
+          'Redesigned core architectures in React/Next.js, achieving 45% reduction in UI load time.',
+          'Optimized metadata layers to enhance crawl efficiency and SEO visibility.',
+        ],
+        skillIcon: 'code',
+        gameplayMechanics: {
+          enemyType: 'Layout Shift Golem',
+          interactionType: 'collision',
+          unlockedSkill: 'Core Web Vitals Boost',
+          landmarkGraphic: 'retail_megastore',
+        },
+      },
+      {
+        id: 'bp-quality',
+        title: 'Testing Infrastructure & Quality Assurance',
+        role: 'QA Automation Engineer',
+        duration: '8 Months',
+        techStack: ['Jest', 'Cypress', 'ESLint', 'TypeScript'],
+        achievements: [
+          'Established rigorous Jest and Cypress testing protocols.',
+          'Reduced regression bugs by 40% post-release through comprehensive test coverage.',
+        ],
+        skillIcon: 'shield',
+        gameplayMechanics: {
+          enemyType: 'Any-Type Specter',
+          interactionType: 'dialogue',
+          unlockedSkill: 'Strict Compiler Blade',
+          landmarkGraphic: 'security_vault',
+        },
+      },
       {
         id: 'bp-ecommerce',
         title: 'International Cosmetics E-Commerce Portal',
         role: 'Frontend Performance Specialist',
         duration: '6 Months',
-        techStack: ['Next.js', 'Tailwind CSS', 'Lighthouse', 'TypeScript'],
+        techStack: ['Next.js', 'Tailwind CSS', 'React', 'TypeScript'],
         achievements: [
           'Achieved 45% reduction in time-to-interactive via code-splitting and lazy loading.',
           'Optimized metadata layers to enhance crawl efficiency and SEO visibility.',
@@ -54,7 +90,7 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
         },
       },
       {
-        id: 'bp-monolith',
+        id: 'bp-food',
         title: 'Hyper-Scale Food & Grocery Delivery Platform',
         role: 'Fullstack Feature Owner',
         duration: '6 Months',
@@ -69,24 +105,6 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
           interactionType: 'collision',
           unlockedSkill: 'Magic Link Projectile',
           landmarkGraphic: 'logistics_hq',
-        },
-      },
-      {
-        id: 'bp-cybersec',
-        title: 'Enterprise Cyberhygiene & Threat Mitigation App',
-        role: 'Refactoring Lead',
-        duration: '1 Month',
-        techStack: ['Next.js', 'TypeScript', 'Jest', 'ESLint'],
-        achievements: [
-          'Spearheaded migration to strict compiler standards across the product.',
-          'Eliminated loose type declarations raising compilation safety bounds by 40%.',
-        ],
-        skillIcon: 'shield',
-        gameplayMechanics: {
-          enemyType: 'Any-Type Specter',
-          interactionType: 'dialogue',
-          unlockedSkill: 'Strict Compiler Blade',
-          landmarkGraphic: 'security_vault',
         },
       },
       {
@@ -126,23 +144,6 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
         },
       },
       {
-        id: 'bp-ai-widget',
-        title: 'Embeddable Conversational AI Support Interface',
-        role: 'Widget Systems Engineer',
-        duration: '3 Months',
-        techStack: ['Preact', 'Next.js', 'Vite', 'WebSockets'],
-        achievements: [
-          'Built a lightweight embeddable conversational widget in Preact.',
-          'Engineered an admin dashboard for live agent response customization.',
-        ],
-        skillIcon: 'robot',
-        gameplayMechanics: {
-          interactionType: 'dialogue',
-          unlockedSkill: 'Async Socket Bridge',
-          landmarkGraphic: 'ai_mainframe',
-        },
-      },
-      {
         id: 'bp-adengine',
         title: 'High-Volume Metadata Aggregator & Ad Platform',
         role: 'Data Pipeline Engineer',
@@ -167,15 +168,15 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
     companyName: 'Freelance / MindSwitch',
     roleTitle: 'Full-Stack Developer',
     timeframe: 'Aug 2023 – Jan 2025',
-    globalInfrastructure: ['Firebase Suite', 'Stripe', 'GitHub Actions', 'FireCMS'],
+    globalInfrastructure: ['Firebase', 'Stripe', 'GitHub Actions', 'FireCMS', 'Docker'],
     themeColor: 0x10b981,
-    summary: 'Managed full SDLC for clients, integrating Stripe ($100k+ annual) and building custom CMS solutions with Firebase.',
+    summary: 'Managed full SDLC for client projects, integrating Stripe ($100k+ annual) and building custom CMS solutions with Firebase.',
     projects: [
       {
-        id: 'ms-healthcare',
+        id: 'free-healthcare',
         title: 'Healthcare Enterprise Content Management Engine',
         role: 'Core Infrastructure Engineer',
-        duration: '18 Months',
+        duration: '12 Months',
         techStack: ['Firebase', 'Cloud Firestore', 'FireCMS', 'React', 'TypeScript'],
         achievements: [
           'Engineered a medical data admin platform on FireCMS for healthcare content creators.',
@@ -262,24 +263,21 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
     companyName: 'Beetechy LLC',
     roleTitle: 'Senior Fullstack Architect',
     timeframe: 'Dec 2025 – Present',
-    globalInfrastructure: ['AWS (EC2, S3, Lambda)', 'Terraform', 'Bitbucket Pipelines', 'Docker'],
+    globalInfrastructure: ['AWS (EC2, S3, Lambda)', 'BitBucket', 'Docker', 'CI/CD Pipelines'],
     themeColor: 0xf59e0b,
     summary: 'Lead architect for a multi-vertical fintech ecosystem (KYC, Tax, Mortgages, Wealth, Insurance) with enterprise HubSpot/DocuSign integrations.',
     projects: [
       {
-        id: 'bee-wealth',
-        title: 'Distributed Enterprise Wealth Management Hub',
+        id: 'bee-fintech',
+        title: 'Distributed Enterprise Fintech Platform',
         role: 'Lead Systems Architect',
         duration: 'Present',
-        techStack: [
-          'Express.js', 'Prisma ORM', 'PostgreSQL', 'Next.js',
-          'AWS Lambda', 'HubSpot API', 'DocuSign SDK', 'Conquest API',
-        ],
+        techStack: ['Express.js', 'Prisma ORM', 'PostgreSQL', 'AWS Lambda', 'HubSpot API', 'DocuSign SDK', 'Conquest API'],
         achievements: [
-          'Engineered core KYC processing and financial planning frameworks.',
-          'Built API bridge to transfer config data to Conquest modeling platform.',
-          'Designed bidirectional sync engine between local DB and HubSpot CRM.',
-          'Constructed serverless AWS Lambda tasks for automated cron jobs.',
+          'Engineered complex bidirectional sync between HubSpot, DocuSign, and Conquest.',
+          'Architected event-driven serverless workflows on AWS (Lambda, S3, EC2).',
+          'Implemented type-safe high-concurrency data persistence with Prisma + PostgreSQL.',
+          'Designed KYC, Tax, Mortgage, Wealth, and Insurance processing frameworks.',
         ],
         skillIcon: 'money',
         gameplayMechanics: {
@@ -334,7 +332,7 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
     timeframe: '2026',
     globalInfrastructure: ['Claude Code', 'Ollama', 'WebStorm', 'OpenCode'],
     themeColor: 0xec4899,
-    summary: 'Leveraging Claude Code and local LLMs for automated refactoring and architectural audits, increasing velocity up to 60%.',
+    summary: 'Leveraging Claude Code and OpenCode for automated refactoring and architectural audits, increasing velocity up to 60%.',
     projects: [
       {
         id: 'ai-velocity',
@@ -343,7 +341,7 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
         duration: 'Ongoing',
         techStack: ['Claude Code', 'OpenCode', 'Ollama', 'WebStorm', 'TypeScript'],
         achievements: [
-          'Leverage Claude Code for automated refactoring and architectural audits.',
+          'Leverage Claude Code and OpenCode for automated refactoring and architectural audits.',
           'Configure local privacy-compliant LLMs via Ollama for real-time dev assistance.',
           'Integrate agentic plugins in WebStorm for context-aware code generation.',
           'Achieve up to 60% velocity increase on complex refactoring tasks.',

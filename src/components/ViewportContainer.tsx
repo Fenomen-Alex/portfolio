@@ -18,7 +18,9 @@ const ViewportContainer: Component<Props> = (props) => {
 
     const engine = new EngineCore();
     // eslint-disable-next-line solid/reactivity
-    engine.boot(canvas, el).then(() => {
+    EngineCore.preloadImages().then(() => {
+      return engine.boot(canvas, el);
+    }).then(() => {
       const ret = props.onEngineReady(engine, canvas);
       if (typeof ret === 'function') {
         cleanup = ret;

@@ -1,14 +1,14 @@
 import { Component, createSignal, For, Show } from 'solid-js';
 import { EngineCore } from '../game/EngineCore';
 import { Mode3RPGEngine } from '../game/Mode3RPGEngine';
-import { CareerEra } from '../store/careerData';
+import { CareerEra, ProjectDetails } from '../store/careerData';
 import ViewportContainer from './ViewportContainer';
 
 const DeepDiveRPG: Component = () => {
-  const [selectedEra, setSelectedEra] = createSignal<CareerEra | null>(null);
+  const [selected, setSelected] = createSignal<{ project: ProjectDetails; era: CareerEra } | null>(null);
 
-  const onAccess = (era: CareerEra) => {
-    setSelectedEra(era);
+  const onAccess = (era: CareerEra, project: ProjectDetails) => {
+    setSelected({ project, era });
   };
 
   const onEngineReady = (e: EngineCore, _canvas: HTMLCanvasElement): (() => void) => {
@@ -34,7 +34,6 @@ const DeepDiveRPG: Component = () => {
           rpg.moveDown();
           break;
         case 'KeyE':
-        case 'Space':
           rpg.interact();
           break;
       }
@@ -52,54 +51,45 @@ const DeepDiveRPG: Component = () => {
     <div class="relative w-full h-full">
       <ViewportContainer onEngineReady={onEngineReady} />
 
-      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/80 px-4 py-2 rounded text-xs font-mono text-slate-400 z-10">
-        WASD / Arrows / Click to move | E to interact
+      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/80 px-4 py-2 rounded text-xs font-mono text-slate-400 z-10">
+        WASD / Arrows to move | E to interact | Click terminals
       </div>
 
-      <Show when={selectedEra()}>
-        {(era) => (
+      <Show when={selected()}>
+        {(m) => (
           <div class="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
-            <div class="bg-slate-800 rounded-lg p-6 max-w-lg mx-4 max-h-[70vh] overflow-y-auto">
+            <div class="bg-slate-800 rounded-lg p-6 max-w-lg mx-4 max-h-[70vh] overflow-y-auto border border-cyan-700/30">
               <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-bold font-mono text-cyan-400">{era().companyName}</h2>
+                <h2 class="text-xl font-bold font-mono text-cyan-400">{m().era.companyName}</h2>
                 <button
                   class="px-3 py-1 bg-red-600 rounded hover:bg-red-700 transition-colors text-sm font-mono"
-                  onClick={() => setSelectedEra(null)}
+                  onClick={() => setSelected(null)}
                 >
                   Close
                 </button>
               </div>
-              <p class="text-sm text-slate-400 mb-1 font-mono">{era().roleTitle}</p>
-              <p class="text-xs text-slate-500 mb-3 font-mono">{era().timeframe}</p>
-              <div class="flex flex-wrap gap-1 mb-4">
-                <For each={era().globalInfrastructure}>
-                  {(infra) => (
-                    <span class="text-xs bg-slate-700 px-2 py-0.5 rounded font-mono">{infra}</span>
+              <h3 class="text-sm font-mono text-white mb-1">{m().project.title}</h3>
+              <p class="text-xs text-slate-400 font-mono mb-3">
+                {m().project.role} | {m().project.duration}
+              </p>
+
+              <div class="flex flex-wrap gap-1 mb-3">
+                <For each={m().project.techStack}>
+                  {(tech) => (
+                    <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded font-mono text-cyan-300 border border-cyan-900/50">
+                      {tech}
+                    </span>
                   )}
                 </For>
               </div>
-              <For each={era().projects}>
-                {(project) => (
-                  <div class="mb-4 border-l-2 border-cyan-700 pl-3">
-                    <h3 class="font-semibold font-mono text-sm">{project.title}</h3>
-                    <p class="text-xs text-slate-300 font-mono">
-                      {project.role} | {project.duration}
-                    </p>
-                    <p class="text-xs text-slate-400 mt-1 font-mono leading-relaxed">
-                      {project.achievements.join(' | ')}
-                    </p>
-                    <div class="flex flex-wrap gap-1 mt-1">
-                      <For each={project.techStack}>
-                        {(tech) => (
-                          <span class="text-[10px] bg-slate-700 px-1.5 py-0.5 rounded font-mono text-slate-400">
-                            {tech}
-                          </span>
-                        )}
-                      </For>
-                    </div>
-                  </div>
-                )}
-              </For>
+
+              <p class="text-xs text-slate-400 font-mono mb-2 italic">{m().era.summary}</p>
+
+              <ul class="text-xs text-slate-300 font-mono list-disc list-inside space-y-1 leading-relaxed">
+                <For each={m().project.achievements}>
+                  {(a) => <li>{a}</li>}
+                </For>
+              </ul>
             </div>
           </div>
         )}

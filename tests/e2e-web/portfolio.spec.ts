@@ -24,6 +24,7 @@ test.describe('Portfolio Core Web Verification Engine', () => {
     const runningHUD = page.locator('#hud-metric-panel');
     await expect(runningHUD).toBeVisible();
 
+    await page.waitForTimeout(500);
     await drawingCanvas.click();
     await page.keyboard.press('Space');
 
@@ -57,6 +58,7 @@ test.describe('Portfolio Core Web Verification Engine', () => {
     const drawingCanvas = page.locator('canvas');
     await expect(drawingCanvas).toBeVisible();
 
+    await page.waitForTimeout(500);
     await page.keyboard.press('KeyD');
     await page.keyboard.press('KeyD');
     await page.keyboard.press('KeyW');
@@ -76,9 +78,11 @@ test.describe('Portfolio Core Web Verification Engine', () => {
 
     await page.click('header button:has-text("Fast Track")');
     await expect(page.locator('canvas')).toBeVisible();
+    await page.waitForTimeout(300);
 
     await page.click('header button:has-text("Interview")');
     await expect(page.locator('canvas')).toBeVisible();
+    await page.waitForTimeout(300);
 
     await page.click('header button:has-text("Menu")');
     await expect(page.locator('text=Select Experience Mode')).toBeVisible();

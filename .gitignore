@@ -26,6 +26,8 @@ Thumbs.db
 *.log
 npm notice
 .playwright-mcp
+screenshots/
+.ai
 
 # Vite
 .vite

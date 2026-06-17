@@ -1,290 +1,304 @@
-import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { Container, Graphics, Text } from 'pixi.js';
 import { EngineCore } from './EngineCore';
-import { AssetManager } from './AssetManager';
-import { STRATEGIC_CAREER_DATA, CareerEra } from '../store/careerData';
+import { STRATEGIC_CAREER_DATA, CareerEra, ProjectDetails } from '../store/careerData';
 
-interface Room {
-  container: Container;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  era: CareerEra;
-  activated: boolean;
-}
+type Tile = 0 | 1;
 
-interface ConsoleNode {
-  container: Container;
-  x: number;
-  y: number;
-  era: CareerEra;
-  used: boolean;
-}
+const COLS = 17;
+const ROWS = 13;
 
-const TILE_SIZE = 80;
-const PLAYER_SPEED = 2.5;
+const MAZE: Tile[][] = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1],
+  [1,0,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1],
+  [1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,1],
+  [1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,0,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1],
+  [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,0,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1],
+  [1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+];
+
+const START_ROW = 1;
+const START_COL = 1;
+
+const TERMINALS = [
+  { row: 3, col: 5, eraIdx: 0 },
+  { row: 2, col: 15, eraIdx: 1 },
+  { row: 9, col: 5, eraIdx: 2 },
+  { row: 10, col: 7, eraIdx: 3 },
+  { row: 11, col: 13, eraIdx: 4 },
+];
+
+const ERA_COLORS = [0x00ff88, 0x44aaff, 0xff8844, 0xff44aa, 0xffee44];
+const MOVE_MS = 130;
 
 export class Mode3RPGEngine {
-  private engine: EngineCore;
-  private assets: AssetManager;
-  private player!: Container;
-  private playerX = 0;
-  private playerY = 0;
-  private rooms: Room[] = [];
-  private consoles: ConsoleNode[] = [];
-  private promptText!: Text;
-  private onAccess: (era: CareerEra) => void;
+  private core: EngineCore;
+  private onAccess: (era: CareerEra, project: ProjectDetails) => void;
+  private container: Container;
+
+  private tileSize = 48;
+  private originX = 0;
+  private originY = 0;
+
+  private row = START_ROW;
+  private col = START_COL;
+  private moving = false;
+  private fromRow = 0;
+  private fromCol = 0;
+  private toRow = 0;
+  private toCol = 0;
+  private moveElapsed = 0;
+
+  private wallGfx: Graphics;
+  private floorGfx: Graphics;
+  private terminalCon: Container;
+  private playerCon: Container;
+  private playerGfx: Graphics;
+  private uiCon: Container;
+
+  private prompt: Text;
+  private nearIdx = -1;
+  private glowCons: Container[] = [];
+
   private running = false;
-  private padding = TILE_SIZE;
-  private cols = 0;
-  private rows = 0;
-  private targetX: number | null = null;
-  private targetY: number | null = null;
-  private clickMarker: Container | null = null;
 
-  constructor(engine: EngineCore, onAccess: (era: CareerEra) => void) {
-    this.engine = engine;
-    this.assets = AssetManager.getInstance();
+  constructor(core: EngineCore, onAccess: (era: CareerEra, project: ProjectDetails) => void) {
+    this.core = core;
     this.onAccess = onAccess;
-  }
 
-  start(): void {
-    const stage = this.engine.worldStage;
-    const { width, height } = this.engine.app.screen;
+    this.container = new Container();
+    core.worldStage.addChild(this.container);
 
-    this.padding = TILE_SIZE;
-    this.cols = Math.max(5, Math.floor((width - this.padding * 2) / TILE_SIZE));
-    this.rows = Math.max(5, Math.floor((height - this.padding * 2 - 40) / TILE_SIZE));
+    this.floorGfx = new Graphics();
+    this.wallGfx = new Graphics();
+    this.terminalCon = new Container();
+    this.playerCon = new Container();
+    this.playerGfx = new Graphics();
+    this.uiCon = new Container();
 
-    this.buildMap(width, height);
+    this.playerCon.addChild(this.playerGfx);
+    this.container.addChild(this.floorGfx);
+    this.container.addChild(this.wallGfx);
+    this.container.addChild(this.terminalCon);
+    this.container.addChild(this.playerCon);
+    this.container.addChild(this.uiCon);
 
-    this.player = this.assets.createPlayerSprite();
-    this.playerX = this.padding + this.cols * 0.5 * TILE_SIZE;
-    this.playerY = 40 + this.rows * 0.5 * TILE_SIZE;
-    this.player.x = this.playerX;
-    this.player.y = this.playerY;
-    stage.addChild(this.player);
-
-    const hintLabel = new Text({
-      text: 'Navigate the office \u2014 click a tile, use WASD/arrows, or press E near a console.',
-      style: new TextStyle({
-        fill: 0x64748b,
-        fontSize: 10,
-        fontFamily: 'monospace',
-      }),
-    });
-    hintLabel.x = 10;
-    hintLabel.y = 5;
-    stage.addChild(hintLabel);
-
-    this.promptText = new Text({
+    this.prompt = new Text({
       text: '',
-      style: new TextStyle({
-        fill: 0x22d3ee,
-        fontSize: 12,
-        fontFamily: 'monospace',
-        fontWeight: 'bold',
-      }),
+      style: { fontFamily: 'monospace', fontSize: 13, fill: 0x44ccff },
     });
-    stage.addChild(this.promptText);
+    this.prompt.anchor.set(0.5, 0);
+    this.uiCon.addChild(this.prompt);
 
+    this.computeLayout();
+  }
+
+  private computeLayout() {
+    const w = this.core.app.screen.width;
+    const h = this.core.app.screen.height;
+    const pad = 36;
+    const tw = Math.floor((w - pad * 2) / COLS);
+    const th = Math.floor((h - pad * 2) / ROWS);
+    this.tileSize = Math.max(24, Math.min(tw, th, 56));
+    this.originX = Math.floor((w - this.tileSize * COLS) / 2);
+    this.originY = Math.floor((h - this.tileSize * ROWS) / 2);
+  }
+
+  start() {
+    if (this.running) return;
     this.running = true;
-    this.engine.app.ticker.add(this.update, this);
 
-    stage.eventMode = 'static';
-    stage.cursor = 'pointer';
-    stage.on('pointerdown', this.onStagePointerDown);
+    this.renderMaze();
+    this.createTerminals();
+    this.renderPlayer();
+    this.placePlayer(this.row, this.col);
+    this.checkProximity();
+
+    this.core.app.ticker.add(this.tick, this);
   }
 
-  private onStagePointerDown = (event: { global: { x: number; y: number } }): void => {
-    const pos = event.global;
-    const col = Math.floor((pos.x - this.padding) / TILE_SIZE);
-    const row = Math.floor((pos.y - 40) / TILE_SIZE);
-
-    if (col < 0 || col >= this.cols || row < 0 || row >= this.rows) return;
-
-    const tileX = this.padding + col * TILE_SIZE + TILE_SIZE / 2;
-    const tileY = 40 + row * TILE_SIZE + TILE_SIZE / 2;
-
-    const roomAt = this.rooms.find(
-      (r) => col >= Math.floor((r.x - this.padding) / TILE_SIZE) &&
-            col < Math.ceil((r.x + r.w - this.padding) / TILE_SIZE) &&
-            row >= Math.floor((r.y - 40) / TILE_SIZE) &&
-            row < Math.ceil((r.y + r.h - 40) / TILE_SIZE),
-    );
-    if (roomAt) return;
-
-    this.targetX = tileX;
-    this.targetY = tileY;
-
-    if (this.clickMarker) {
-      this.engine.worldStage.removeChild(this.clickMarker);
-      this.clickMarker.destroy({ children: true });
-    }
-    this.clickMarker = this.assets.createClickMarker(tileX, tileY);
-    this.engine.worldStage.addChild(this.clickMarker);
-  };
-
-  private buildMap(_width: number, _height: number): void {
-    const stage = this.engine.worldStage;
-    const eras = STRATEGIC_CAREER_DATA;
-
-    const colors = [
-      0x1e3a5f, 0x3d1a6e, 0x1a4a3a, 0x4a1a1a, 0x3a3a1a,
-    ];
-
-    const positions = [
-      { col: 1, row: 1 },
-      { col: this.cols - 2, row: 1 },
-      { col: Math.floor(this.cols / 2), row: this.rows - 2 },
-      { col: 1, row: Math.floor(this.rows / 2) },
-      { col: this.cols - 2, row: Math.floor(this.rows / 2) },
-    ];
-
-    for (let r = 0; r < this.rows; r++) {
-      for (let c = 0; c < this.cols; c++) {
-        const rx = this.padding + c * TILE_SIZE;
-        const ry = 40 + r * TILE_SIZE;
-
-        const eraIdx = positions.findIndex((p) => p.col === c && p.row === r);
-        if (eraIdx >= 0 && eraIdx < eras.length) {
-          const era = eras[eraIdx];
-          const color = colors[eraIdx % colors.length];
-          const room = this.assets.createRoomTile(TILE_SIZE, TILE_SIZE, color, era.companyName.slice(0, 10));
-          room.x = rx;
-          room.y = ry;
-          stage.addChild(room);
-          this.rooms.push({ container: room, x: rx, y: ry, w: TILE_SIZE, h: TILE_SIZE, era, activated: false });
-
-          const cn = new Graphics();
-          cn.circle(TILE_SIZE / 2, TILE_SIZE / 2, 10);
-          cn.fill({ color: 0x22d3ee, alpha: 0.3 });
-          cn.x = rx;
-          cn.y = ry;
-          stage.addChild(cn);
-          this.consoles.push({ container: cn, x: rx + TILE_SIZE / 2, y: ry + TILE_SIZE / 2, era, used: false });
-        } else {
-          const tile = new Graphics();
-          tile.rect(rx, ry, TILE_SIZE, TILE_SIZE);
-          tile.fill({ color: 0x0f172a });
-          stage.addChild(tile);
-        }
-
-        const gridLine = new Graphics();
-        gridLine.rect(rx, ry, TILE_SIZE, TILE_SIZE);
-        gridLine.stroke({ width: 1, color: 0x1e293b });
-        stage.addChild(gridLine);
-      }
-    }
+  stop() {
+    this.running = false;
+    this.core.app.ticker.remove(this.tick, this);
+    this.core.worldStage.removeChild(this.container);
+    this.container.destroy({ children: true });
   }
 
-  private update = (): void => {
+  moveLeft()  { this.tryMove(0, -1); }
+  moveRight() { this.tryMove(0, 1); }
+  moveUp()    { this.tryMove(-1, 0); }
+  moveDown()  { this.tryMove(1, 0); }
+
+  interact() {
+    if (this.nearIdx < 0) return;
+    const t = TERMINALS[this.nearIdx];
+    const era = STRATEGIC_CAREER_DATA[t.eraIdx];
+    this.onAccess(era, era.projects[0]);
+  }
+
+  private tryMove(dr: number, dc: number) {
+    if (!this.running || this.moving) return;
+    const nr = this.row + dr;
+    const nc = this.col + dc;
+    if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) return;
+    if (MAZE[nr][nc] === 1) return;
+
+    this.moving = true;
+    this.moveElapsed = 0;
+    this.fromRow = this.row;
+    this.fromCol = this.col;
+    this.toRow = nr;
+    this.toCol = nc;
+  }
+
+  private tick = () => {
     if (!this.running) return;
 
-    if (this.targetX !== null && this.targetY !== null) {
-      const dx = this.targetX - this.playerX;
-      const dy = this.targetY - this.playerY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
+    const dt = Math.min(this.core.app.ticker.deltaMS, 50);
 
-      if (dist < PLAYER_SPEED) {
-        this.playerX = this.targetX;
-        this.playerY = this.targetY;
-        this.targetX = null;
-        this.targetY = null;
-        if (this.clickMarker) {
-          this.engine.worldStage.removeChild(this.clickMarker);
-          this.clickMarker.destroy({ children: true });
-          this.clickMarker = null;
-        }
-      } else {
-        const nx = this.playerX + (dx / dist) * PLAYER_SPEED;
-        const ny = this.playerY + (dy / dist) * PLAYER_SPEED;
-        if (!this.isColliding(nx, ny)) {
-          this.playerX = nx;
-          this.playerY = ny;
-        } else if (!this.isColliding(nx, this.playerY)) {
-          this.playerX = nx;
-        } else if (!this.isColliding(this.playerX, ny)) {
-          this.playerY = ny;
-        }
+    if (this.moving) {
+      this.moveElapsed += dt;
+      const p = Math.min(this.moveElapsed / MOVE_MS, 1);
+      const r = this.fromRow + (this.toRow - this.fromRow) * p;
+      const c = this.fromCol + (this.toCol - this.fromCol) * p;
+      this.placePlayer(r, c);
+      if (p >= 1) {
+        this.row = this.toRow;
+        this.col = this.toCol;
+        this.moving = false;
+        this.checkProximity();
       }
     }
 
-    this.player.x = this.playerX;
-    this.player.y = this.playerY;
-
-    let nearestConsole: ConsoleNode | null = null;
-    let nearestDist = Infinity;
-    for (const cn of this.consoles) {
-      const d = Math.sqrt((this.playerX - cn.x) ** 2 + (this.playerY - cn.y) ** 2);
-      if (d < 80 && d < nearestDist) {
-        nearestDist = d;
-        nearestConsole = cn;
-      }
+    const phase = Date.now() / 800;
+    for (let i = 0; i < this.glowCons.length; i++) {
+      this.glowCons[i].alpha = 0.12 + Math.sin(phase + i * 1.7) * 0.08;
     }
 
-    if (nearestConsole) {
-      this.promptText.text = `[Press E or Tap] Decrypt ${nearestConsole.era.companyName} logs`;
-      this.promptText.x = this.playerX - 110;
-      this.promptText.y = this.playerY - 30;
-    } else {
-      this.promptText.text = '';
-    }
+    this.prompt.x = this.playerCon.x;
+    this.prompt.y = this.playerCon.y + this.tileSize * 0.45;
   };
 
-  private circleRectCollide(
-    cx: number, cy: number, r: number,
-    rx: number, ry: number, rw: number, rh: number,
-  ): boolean {
-    const nearX = Math.max(rx, Math.min(cx, rx + rw));
-    const nearY = Math.max(ry, Math.min(cy, ry + rh));
-    const dx = cx - nearX;
-    const dy = cy - nearY;
-    return dx * dx + dy * dy < r * r;
-  }
+  private renderMaze() {
+    const T = this.tileSize;
+    const OX = this.originX;
+    const OY = this.originY;
 
-  moveLeft(): void {
-    const nx = this.playerX - PLAYER_SPEED;
-    if (!this.isColliding(nx, this.playerY)) this.playerX = nx;
-  }
+    this.floorGfx.clear();
+    this.wallGfx.clear();
 
-  moveRight(): void {
-    const nx = this.playerX + PLAYER_SPEED;
-    if (!this.isColliding(nx, this.playerY)) this.playerX = nx;
-  }
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const x = OX + c * T;
+        const y = OY + r * T;
 
-  moveUp(): void {
-    const ny = this.playerY - PLAYER_SPEED;
-    if (!this.isColliding(this.playerX, ny)) this.playerY = ny;
-  }
+        if (MAZE[r][c] === 1) {
+          this.wallGfx.rect(x, y, T, T);
+          this.wallGfx.fill({ color: 0x14142e });
+          this.wallGfx.rect(x + 1.5, y + 1.5, T - 3, T - 3);
+          this.wallGfx.stroke({ color: 0x1f1f42, width: 0.5 });
+        } else {
+          this.floorGfx.rect(x, y, T, T);
+          this.floorGfx.fill({ color: 0x0a0a1a });
 
-  moveDown(): void {
-    const ny = this.playerY + PLAYER_SPEED;
-    if (!this.isColliding(this.playerX, ny)) this.playerY = ny;
-  }
-
-  private isColliding(x: number, y: number): boolean {
-    for (const room of this.rooms) {
-      if (this.circleRectCollide(x, y, 10, room.x, room.y, room.w, room.h)) {
-        return true;
+          if (MAZE[r][c] === 0) {
+            this.floorGfx.rect(x, y, T, T);
+            this.floorGfx.stroke({ color: 0x12122a, width: 0.5 });
+          }
+        }
       }
     }
-    return false;
   }
 
-  interact(): void {
-    for (const cn of this.consoles) {
-      const d = Math.sqrt((this.playerX - cn.x) ** 2 + (this.playerY - cn.y) ** 2);
-      if (d < 80) {
-        this.onAccess(cn.era);
+  private renderPlayer() {
+    const s = this.tileSize * 0.28;
+    this.playerGfx.clear();
+    this.playerGfx.roundRect(-s, -s, s * 2, s * 2, 3);
+    this.playerGfx.fill({ color: 0x44ccff });
+    this.playerGfx.roundRect(-s * 0.55, -s * 0.45, s * 1.1, s * 0.35, 1.5);
+    this.playerGfx.fill({ color: 0x88ddff, alpha: 0.7 });
+  }
+
+  private createTerminals() {
+    this.glowCons = [];
+    this.terminalCon.removeChildren();
+
+    TERMINALS.forEach((term, i) => {
+      const tcon = new Container();
+      const [px, py] = this.tileCenter(term.row, term.col);
+      tcon.x = px;
+      tcon.y = py;
+
+      const color = ERA_COLORS[term.eraIdx];
+
+      const ring = new Graphics();
+      ring.circle(0, 0, this.tileSize * 0.22);
+      ring.stroke({ color, width: 1.5, alpha: 0.5 });
+      tcon.addChild(ring);
+
+      const glowCon = new Container();
+      const glow = new Graphics();
+      glow.circle(0, 0, this.tileSize * 0.38);
+      glow.fill({ color, alpha: 1 });
+      glowCon.addChild(glow);
+      glowCon.alpha = 0.15;
+      tcon.addChild(glowCon);
+      this.glowCons.push(glowCon);
+
+      const dot = new Graphics();
+      dot.circle(0, 0, 3);
+      dot.fill({ color });
+      tcon.addChild(dot);
+
+      const era = STRATEGIC_CAREER_DATA[term.eraIdx];
+      const label = new Text({
+        text: era.companyName.charAt(0),
+        style: { fontFamily: 'monospace', fontSize: this.tileSize * 0.2, fill: 0xffffff },
+      });
+      label.alpha = 0.6;
+      label.anchor.set(0.5);
+      label.y = this.tileSize * 0.4;
+      tcon.addChild(label);
+
+      this.terminalCon.addChild(tcon);
+    });
+  }
+
+  private checkProximity() {
+    let found = -1;
+    for (let i = 0; i < TERMINALS.length; i++) {
+      const dr = Math.abs(this.row - TERMINALS[i].row);
+      const dc = Math.abs(this.col - TERMINALS[i].col);
+      if (dr <= 1 && dc <= 1) {
+        found = i;
         break;
       }
     }
+
+    if (found !== this.nearIdx) {
+      this.nearIdx = found;
+      this.prompt.text = found >= 0
+        ? `[E] ${STRATEGIC_CAREER_DATA[TERMINALS[found].eraIdx].companyName}`
+        : '';
+    }
   }
 
-  stop(): void {
-    this.running = false;
-    this.engine.app.ticker.remove(this.update, this);
-    this.engine.worldStage.removeChildren();
+  private placePlayer(row: number, col: number) {
+    const [px, py] = this.tileCenter(row, col);
+    this.playerCon.x = px;
+    this.playerCon.y = py;
+  }
+
+  private tileCenter(row: number, col: number): [number, number] {
+    return [
+      this.originX + col * this.tileSize + this.tileSize / 2,
+      this.originY + row * this.tileSize + this.tileSize / 2,
+    ];
   }
 }

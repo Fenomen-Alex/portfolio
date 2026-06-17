@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text, Sprite, AnimatedSprite } from 'pixi.js';
 import { EngineCore } from './EngineCore';
 import { AssetManager } from './AssetManager';
 import { STRATEGIC_CAREER_DATA, CareerEra, ProjectDetails } from '../store/careerData';
@@ -47,8 +47,8 @@ const GROUND_RATIO = 0.78;
 const PLAYER_SIZE = 24;
 const PLAYER_X = 120;
 const BASE_SPEED = 3;
-const SKILL_SPACING = 350;
-const BUILDING_SPACING_MULTIPLIER = 0.9;
+const DESIRED_INTERVAL_FRAMES = 300;
+const BUILDING_SPACING_MULTIPLIER = 1.2;
 
 const SKILL_ICON_MAP: Record<string, string> = {
   robot: 'robot',
@@ -68,7 +68,7 @@ const SKILL_ICON_MAP: Record<string, string> = {
 export class Mode1RunnerEngine {
   private engine: EngineCore;
   private assets: AssetManager;
-  private player!: Container;
+  private player!: AnimatedSprite;
   private playerY = 0;
   private playerVy = 0;
   private groundY = 0;
@@ -84,6 +84,7 @@ export class Mode1RunnerEngine {
   private speed = BASE_SPEED;
   private running = false;
   private allSkillsSpawned = false;
+  private nextSpawnX = 0;
   private completionCallback: (() => void) | null = null;
 
   constructor(
@@ -114,8 +115,10 @@ export class Mode1RunnerEngine {
     const { width, height } = this.engine.app.screen;
     this.groundY = height * GROUND_RATIO;
 
-    const skyline = this.assets.createUrbanSkyline(width, height, this.groundY);
-    stage.addChild(skyline);
+    const bgSprite = new Sprite(AssetManager.getBackgroundTexture());
+    bgSprite.width = width;
+    bgSprite.height = height;
+    stage.addChild(bgSprite);
 
     for (let i = 0; i < 2; i++) {
       const g = new Graphics();
@@ -142,7 +145,8 @@ export class Mode1RunnerEngine {
       stage.addChild(dash);
     }
 
-    this.player = this.assets.createPlayerSprite();
+    this.player = this.assets.createAnimatedPlayer();
+    this.player.anchor.set(0.5, 0.5);
     this.player.x = PLAYER_X;
     this.player.y = this.groundY - PLAYER_SIZE;
     stage.addChild(this.player);
@@ -176,12 +180,19 @@ export class Mode1RunnerEngine {
     }
   }
 
+  private get skillSpacing(): number {
+    return this.speed * DESIRED_INTERVAL_FRAMES;
+  }
+
   private spawnInitialSkills(): void {
-    const { width } = this.engine.app.screen;
-    let sx = width + 150;
-    for (let i = 0; i < 6 && this.projectQueue.length > 0; i++) {
-      const project = this.projectQueue.shift()!;
-      this.spawnSkill(project, sx + i * SKILL_SPACING);
+    const firstX = PLAYER_X + this.speed * 120;
+    this.nextSpawnX = firstX + this.skillSpacing;
+    const project = this.projectQueue.shift()!;
+    this.spawnSkill(project, firstX);
+    for (let i = 0; i < 5 && this.projectQueue.length > 0; i++) {
+      const p = this.projectQueue.shift()!;
+      this.spawnSkill(p, this.nextSpawnX);
+      this.nextSpawnX += this.skillSpacing;
     }
     if (this.projectQueue.length === 0) this.allSkillsSpawned = true;
   }
@@ -216,7 +227,11 @@ export class Mode1RunnerEngine {
       return;
     }
     const project = this.projectQueue.shift()!;
-    this.spawnSkill(project, this.engine.app.screen.width + 80);
+    let rightmostX = this.engine.app.screen.width + 80;
+    for (const item of this.skillItems) {
+      if (item.x > rightmostX) rightmostX = item.x;
+    }
+    this.spawnSkill(project, rightmostX + this.skillSpacing);
     if (this.projectQueue.length === 0) this.allSkillsSpawned = true;
   }
 
@@ -335,7 +350,8 @@ export class Mode1RunnerEngine {
         item.passed = true;
         this.score += 10;
         this.scoreCallback(this.score);
-        this.milestoneCallback(STRATEGIC_CAREER_DATA[0], item.project);
+        const projectEra = STRATEGIC_CAREER_DATA.find(e => e.projects.includes(item.project)) || STRATEGIC_CAREER_DATA[0];
+        this.milestoneCallback(projectEra, item.project);
 
         const label = new Text({
           text: `+${item.project.achievements[0].slice(0, 30)}`,
