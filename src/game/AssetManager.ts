@@ -169,30 +169,10 @@ export class AssetManager {
     cheekR.fill({ color: 0xf0c8b8, alpha: 0.4 });
     container.addChild(cheekR);
 
-    const hairMain = new Graphics();
-    hairMain.ellipse(0, -50 * s, 24 * s, 16 * s);
-    hairMain.fill({ color: 0x0f172a });
-    container.addChild(hairMain);
-
     const hairTop = new Graphics();
-    hairTop.ellipse(0, -56 * s, 20 * s, 10 * s);
-    hairTop.fill({ color: 0x1e293b });
+    hairTop.ellipse(0, -56 * s, 16 * s, 8 * s);
+    hairTop.fill({ color: 0x0f172a });
     container.addChild(hairTop);
-
-    const hairSideL = new Graphics();
-    hairSideL.ellipse(-18 * s, -38 * s, 8 * s, 14 * s);
-    hairSideL.fill({ color: 0x0f172a });
-    container.addChild(hairSideL);
-
-    const hairSideR = new Graphics();
-    hairSideR.ellipse(18 * s, -38 * s, 8 * s, 14 * s);
-    hairSideR.fill({ color: 0x0f172a });
-    container.addChild(hairSideR);
-
-    const hairFringe = new Graphics();
-    hairFringe.ellipse(-6 * s, -52 * s, 8 * s, 5 * s);
-    hairFringe.fill({ color: 0x1e293b });
-    container.addChild(hairFringe);
 
     const glassesFrame = new Graphics();
     glassesFrame.roundRect(-18 * s, -40 * s, 16 * s, 10 * s, 3 * s);
@@ -259,6 +239,21 @@ export class AssetManager {
     nose.ellipse(0, -30 * s, 2 * s, 3 * s);
     nose.fill({ color: 0xe8b8a0, alpha: 0.5 });
     container.addChild(nose);
+
+    const beardMain = new Graphics();
+    beardMain.ellipse(0, -14 * s, 16 * s, 12 * s);
+    beardMain.fill({ color: 0x0f172a });
+    container.addChild(beardMain);
+
+    const beardLower = new Graphics();
+    beardLower.ellipse(0, -6 * s, 10 * s, 6 * s);
+    beardLower.fill({ color: 0x0f172a });
+    container.addChild(beardLower);
+
+    const beardHighlight = new Graphics();
+    beardHighlight.ellipse(0, -12 * s, 10 * s, 7 * s);
+    beardHighlight.fill({ color: 0x334155, alpha: 0.15 });
+    container.addChild(beardHighlight);
 
     const mouth = new Graphics();
     mouth.ellipse(0, -24 * s, 6 * s, 3 * s);

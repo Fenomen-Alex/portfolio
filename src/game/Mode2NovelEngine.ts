@@ -218,10 +218,71 @@ export class Mode2NovelEngine {
 
   private buildProjectList(era: CareerEra): void {
     const { width, height } = this.engine.app.screen;
-    const panelW = Math.min(260, width * 0.35);
+
+    const panelX = width * 0.03;
+    const panelY = height * 0.14;
+    const btnWidth = Math.min(280, width * 0.38);
+    const padding = 4;
+
+    const buttons: Array<{ btn: Container; h: number }> = [];
+    let contentH = 14;
+
+    for (let i = 0; i < era.projects.length; i++) {
+      const project = era.projects[i];
+
+      const label = new Text({
+        text: `${i + 1}. ${project.title}`,
+        style: new TextStyle({
+          fill: 0x93c5fd,
+          fontSize: 9,
+          fontFamily: 'monospace',
+          fontWeight: 'bold',
+          wordWrap: true,
+          wordWrapWidth: btnWidth - 12,
+        }),
+      });
+
+      const btnH = Math.max(22, label.height + 10);
+
+      const btnBg = new Graphics();
+      btnBg.roundRect(0, 0, btnWidth, btnH, 4);
+      btnBg.fill({ color: 0x1e293b, alpha: 0.8 });
+      btnBg.stroke({ width: 1, color: 0x334155 });
+
+      label.x = 6;
+      label.y = (btnH - label.height) / 2;
+
+      const btn = new Container();
+      btn.addChild(btnBg);
+      btn.addChild(label);
+      btn.eventMode = 'static';
+      btn.cursor = 'pointer';
+
+      const eraRef = era;
+      const projectRef = project;
+      btn.on('pointerdown', () => this.selectProject(eraRef, projectRef));
+      btn.on('pointerover', () => {
+        btnBg.clear();
+        btnBg.roundRect(0, 0, btnWidth, btnH, 4);
+        btnBg.fill({ color: 0x334155, alpha: 0.9 });
+        btnBg.stroke({ width: 1, color: 0x64748b });
+      });
+      btn.on('pointerout', () => {
+        btnBg.clear();
+        btnBg.roundRect(0, 0, btnWidth, btnH, 4);
+        btnBg.fill({ color: 0x1e293b, alpha: 0.8 });
+        btnBg.stroke({ width: 1, color: 0x334155 });
+      });
+
+      buttons.push({ btn, h: btnH });
+      contentH += btnH + (i > 0 ? 6 : 4);
+    }
+
+    const maxPanelH = height - panelY - 20;
+    const panelH = Math.min(contentH + padding * 2, maxPanelH);
 
     const headerBg = new Graphics();
-    headerBg.roundRect(width * 0.03 - 4, height * 0.14 - 4, panelW + 8, era.projects.length * 28 + 26, 6);
+    headerBg.roundRect(panelX - padding, panelY - padding, btnWidth + padding * 2, panelH, 6);
     headerBg.fill({ color: 0x0f172a, alpha: 0.85 });
     headerBg.stroke({ width: 1, color: 0x22d3ee, alpha: 0.1 });
     this.engine.worldStage.addChild(headerBg);
@@ -235,48 +296,18 @@ export class Mode2NovelEngine {
         fontFamily: 'monospace',
       }),
     });
-    title.x = width * 0.03;
-    title.y = height * 0.14;
+    title.x = panelX;
+    title.y = panelY;
     this.engine.worldStage.addChild(title);
     this.uiElements.push(title);
 
-    for (let i = 0; i < era.projects.length; i++) {
-      const project = era.projects[i];
-      const btnY = height * 0.14 + 16 + i * 24;
-
-      const btnBg = new Graphics();
-      btnBg.roundRect(0, 0, panelW, 22, 4);
-      btnBg.fill({ color: 0x1e293b, alpha: 0.8 });
-      btnBg.stroke({ width: 1, color: 0x334155 });
-
-      const label = new Text({
-        text: `${i + 1}. ${project.title.slice(0, 24)}`,
-        style: new TextStyle({
-          fill: 0x93c5fd,
-          fontSize: 9,
-          fontFamily: 'monospace',
-          fontWeight: 'bold',
-        }),
-      });
-      label.x = 6;
-      label.y = 5;
-
-      const btn = new Container();
-      btn.addChild(btnBg);
-      btn.addChild(label);
-      btn.x = width * 0.03;
-      btn.y = btnY;
-      btn.eventMode = 'static';
-      btn.cursor = 'pointer';
-
-      const eraRef = era;
-      const projectRef = project;
-      btn.on('pointerdown', () => this.selectProject(eraRef, projectRef));
-      btn.on('pointerover', () => { btnBg.fill({ color: 0x334155, alpha: 0.9 }); });
-      btn.on('pointerout', () => { btnBg.fill({ color: 0x1e293b, alpha: 0.8 }); });
-
+    let yOffset = panelY + 14;
+    for (const { btn, h } of buttons) {
+      btn.x = panelX;
+      btn.y = yOffset;
       this.engine.worldStage.addChild(btn);
       this.uiElements.push(btn);
+      yOffset += h + 6;
     }
   }
 
