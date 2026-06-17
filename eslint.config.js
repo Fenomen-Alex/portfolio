@@ -6,6 +6,7 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default [
+  { ignores: ['dist/'] },
   js.configs.recommended,
   {
     files: ['**/*.ts', '**/*.tsx'],

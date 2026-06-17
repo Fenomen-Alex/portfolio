@@ -38,6 +38,9 @@ export class Mode3RPGEngine {
   private padding = TILE_SIZE;
   private cols = 0;
   private rows = 0;
+  private targetX: number | null = null;
+  private targetY: number | null = null;
+  private clickMarker: Container | null = null;
 
   constructor(engine: EngineCore, onAccess: (era: CareerEra) => void) {
     this.engine = engine;
@@ -63,7 +66,7 @@ export class Mode3RPGEngine {
     stage.addChild(this.player);
 
     const hintLabel = new Text({
-      text: 'Navigate the office \u2014 approach a console and press E or tap to decrypt.',
+      text: 'Navigate the office \u2014 click a tile, use WASD/arrows, or press E near a console.',
       style: new TextStyle({
         fill: 0x64748b,
         fontSize: 10,
@@ -87,7 +90,40 @@ export class Mode3RPGEngine {
 
     this.running = true;
     this.engine.app.ticker.add(this.update, this);
+
+    stage.eventMode = 'static';
+    stage.cursor = 'pointer';
+    stage.on('pointerdown', this.onStagePointerDown);
   }
+
+  private onStagePointerDown = (event: { global: { x: number; y: number } }): void => {
+    const pos = event.global;
+    const col = Math.floor((pos.x - this.padding) / TILE_SIZE);
+    const row = Math.floor((pos.y - 40) / TILE_SIZE);
+
+    if (col < 0 || col >= this.cols || row < 0 || row >= this.rows) return;
+
+    const tileX = this.padding + col * TILE_SIZE + TILE_SIZE / 2;
+    const tileY = 40 + row * TILE_SIZE + TILE_SIZE / 2;
+
+    const roomAt = this.rooms.find(
+      (r) => col >= Math.floor((r.x - this.padding) / TILE_SIZE) &&
+            col < Math.ceil((r.x + r.w - this.padding) / TILE_SIZE) &&
+            row >= Math.floor((r.y - 40) / TILE_SIZE) &&
+            row < Math.ceil((r.y + r.h - 40) / TILE_SIZE),
+    );
+    if (roomAt) return;
+
+    this.targetX = tileX;
+    this.targetY = tileY;
+
+    if (this.clickMarker) {
+      this.engine.worldStage.removeChild(this.clickMarker);
+      this.clickMarker.destroy({ children: true });
+    }
+    this.clickMarker = this.assets.createClickMarker(tileX, tileY);
+    this.engine.worldStage.addChild(this.clickMarker);
+  };
 
   private buildMap(_width: number, _height: number): void {
     const stage = this.engine.worldStage;
@@ -105,13 +141,10 @@ export class Mode3RPGEngine {
       { col: this.cols - 2, row: Math.floor(this.rows / 2) },
     ];
 
-    const occupied = new Set<string>();
-
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const rx = this.padding + c * TILE_SIZE;
         const ry = 40 + r * TILE_SIZE;
-        const key = `${c},${r}`;
 
         const eraIdx = positions.findIndex((p) => p.col === c && p.row === r);
         if (eraIdx >= 0 && eraIdx < eras.length) {
@@ -122,7 +155,6 @@ export class Mode3RPGEngine {
           room.y = ry;
           stage.addChild(room);
           this.rooms.push({ container: room, x: rx, y: ry, w: TILE_SIZE, h: TILE_SIZE, era, activated: false });
-          occupied.add(key);
 
           const cn = new Graphics();
           cn.circle(TILE_SIZE / 2, TILE_SIZE / 2, 10);
@@ -148,6 +180,35 @@ export class Mode3RPGEngine {
 
   private update = (): void => {
     if (!this.running) return;
+
+    if (this.targetX !== null && this.targetY !== null) {
+      const dx = this.targetX - this.playerX;
+      const dy = this.targetY - this.playerY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < PLAYER_SPEED) {
+        this.playerX = this.targetX;
+        this.playerY = this.targetY;
+        this.targetX = null;
+        this.targetY = null;
+        if (this.clickMarker) {
+          this.engine.worldStage.removeChild(this.clickMarker);
+          this.clickMarker.destroy({ children: true });
+          this.clickMarker = null;
+        }
+      } else {
+        const nx = this.playerX + (dx / dist) * PLAYER_SPEED;
+        const ny = this.playerY + (dy / dist) * PLAYER_SPEED;
+        if (!this.isColliding(nx, ny)) {
+          this.playerX = nx;
+          this.playerY = ny;
+        } else if (!this.isColliding(nx, this.playerY)) {
+          this.playerX = nx;
+        } else if (!this.isColliding(this.playerX, ny)) {
+          this.playerY = ny;
+        }
+      }
+    }
 
     this.player.x = this.playerX;
     this.player.y = this.playerY;

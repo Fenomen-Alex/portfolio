@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { EngineCore } from './EngineCore';
-import { AssetManager, LandmarkAsset } from './AssetManager';
+import { AssetManager } from './AssetManager';
 import { STRATEGIC_CAREER_DATA, CareerEra, ProjectDetails } from '../store/careerData';
 
 interface ParallaxLayer {
@@ -9,8 +9,9 @@ interface ParallaxLayer {
   x: number;
 }
 
-interface TechBlock {
+interface SkillItem {
   container: Container;
+  label: Text;
   x: number;
   y: number;
   width: number;
@@ -19,19 +20,25 @@ interface TechBlock {
   passed: boolean;
 }
 
-interface EraGate {
+interface CompanyBuilding {
   container: Container;
   x: number;
   y: number;
   era: CareerEra;
-  passed: boolean;
 }
 
-interface XPParticle {
+interface FloatingLabel {
   text: Text;
   y: number;
   alpha: number;
-  lifetime: number;
+}
+
+interface TerrainObstacle {
+  graphics: Graphics;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 const GRAVITY = 0.5;
@@ -40,6 +47,23 @@ const GROUND_RATIO = 0.78;
 const PLAYER_SIZE = 24;
 const PLAYER_X = 120;
 const BASE_SPEED = 3;
+const SKILL_SPACING = 350;
+const BUILDING_SPACING_MULTIPLIER = 0.9;
+
+const SKILL_ICON_MAP: Record<string, string> = {
+  robot: 'robot',
+  heart: 'heart',
+  money: 'money',
+  shield: 'shield',
+  database: 'database',
+  cloud: 'cloud',
+  code: 'code',
+  ai: 'ai',
+  doc: 'doc',
+  sync: 'sync',
+  cube: 'cube',
+  cart: 'cart',
+};
 
 export class Mode1RunnerEngine {
   private engine: EngineCore;
@@ -49,33 +73,35 @@ export class Mode1RunnerEngine {
   private playerVy = 0;
   private groundY = 0;
   private parallaxLayers: ParallaxLayer[] = [];
-  private techBlocks: TechBlock[] = [];
-  private eraGates: EraGate[] = [];
-  private particles: XPParticle[] = [];
+  private skillItems: SkillItem[] = [];
+  private companyBuildings: CompanyBuilding[] = [];
+  private floatingLabels: FloatingLabel[] = [];
+  private terrainObstacles: TerrainObstacle[] = [];
   private score = 0;
   private projectQueue: ProjectDetails[] = [];
-  private eraQueue: CareerEra[] = [];
   private milestoneCallback: (era: CareerEra, project: ProjectDetails) => void;
   private scoreCallback: (score: number) => void;
   private speed = BASE_SPEED;
   private running = false;
-  private jumpPressed = false;
+  private allSkillsSpawned = false;
+  private completionCallback: (() => void) | null = null;
 
   constructor(
     engine: EngineCore,
     onMilestone: (era: CareerEra, project: ProjectDetails) => void,
     onScore: (score: number) => void,
+    onComplete?: () => void,
   ) {
     this.engine = engine;
     this.assets = AssetManager.getInstance();
     this.milestoneCallback = onMilestone;
     this.scoreCallback = onScore;
+    this.completionCallback = onComplete || null;
     this.buildQueues();
   }
 
   private buildQueues(): void {
     for (const era of STRATEGIC_CAREER_DATA) {
-      this.eraQueue.push(era);
       for (const project of era.projects) {
         this.projectQueue.push(project);
       }
@@ -88,12 +114,15 @@ export class Mode1RunnerEngine {
     const { width, height } = this.engine.app.screen;
     this.groundY = height * GROUND_RATIO;
 
-    for (let i = 0; i < 3; i++) {
+    const skyline = this.assets.createUrbanSkyline(width, height, this.groundY);
+    stage.addChild(skyline);
+
+    for (let i = 0; i < 2; i++) {
       const g = new Graphics();
-      g.rect(0, 0, width, height);
-      g.fill({ color: [0x0f172a, 0x1e293b, 0x334155][i], alpha: 0.5 - i * 0.15 });
+      g.rect(0, this.groundY - 40, width, 40);
+      g.fill({ color: [0x1e293b, 0x0f172a][i], alpha: 0.6 - i * 0.2 });
       stage.addChild(g);
-      this.parallaxLayers.push({ graphics: g, speed: 0.2 + i * 0.3, x: 0 });
+      this.parallaxLayers.push({ graphics: g, speed: 0.1 + i * 0.15, x: 0 });
     }
 
     const ground = new Graphics();
@@ -101,57 +130,141 @@ export class Mode1RunnerEngine {
     ground.fill({ color: 0x1e293b });
     stage.addChild(ground);
 
-    const groundLine = new Graphics();
-    groundLine.rect(0, this.groundY, width, 2);
-    groundLine.fill({ color: 0x475569 });
-    stage.addChild(groundLine);
+    const roadLine = new Graphics();
+    roadLine.rect(0, this.groundY, width, 3);
+    roadLine.fill({ color: 0x475569 });
+    stage.addChild(roadLine);
+
+    for (let i = 0; i < width; i += 40) {
+      const dash = new Graphics();
+      dash.rect(i, this.groundY + 20, 20, 2);
+      dash.fill({ color: 0xfbbf24, alpha: 0.3 });
+      stage.addChild(dash);
+    }
 
     this.player = this.assets.createPlayerSprite();
+    this.player.x = PLAYER_X;
+    this.player.y = this.groundY - PLAYER_SIZE;
     stage.addChild(this.player);
 
-    this.spawnEraGates();
-    this.spawnInitialBlocks();
+    this.spawnCompanyBuildings();
+    this.spawnInitialSkills();
+    this.spawnInitialObstacles();
 
     this.running = true;
     this.engine.app.ticker.add(this.update, this);
   }
 
-  private spawnEraGates(): void {
-    let gateX = this.engine.app.screen.width + 100;
-    for (const era of STRATEGIC_CAREER_DATA) {
-      const graphicType: LandmarkAsset = era.projects[0]?.gameplayMechanics?.landmarkGraphic as LandmarkAsset || 'monolith_design_studio';
-      const gate = this.assets.createLandmarkSprite(
-        graphicType,
-        `${era.companyName} (${era.timeframe})`,
-      );
-      gate.x = gateX;
-      gate.y = this.groundY - 30;
-      this.engine.worldStage.addChild(gate);
-      this.eraGates.push({ container: gate, x: gateX, y: this.groundY - 30, era, passed: false });
-      gateX += this.engine.app.screen.width * 0.8;
+  private spawnCompanyBuildings(): void {
+    const { width } = this.engine.app.screen;
+    const buildingWidth = 60;
+    const buildingHeight = 100;
+    let bx = width + 80;
+
+    const colors = [0x3b82f6, 0x10b981, 0x8b5cf6, 0xf59e0b, 0xec4899];
+
+    for (let i = 0; i < STRATEGIC_CAREER_DATA.length; i++) {
+      const era = STRATEGIC_CAREER_DATA[i];
+      const color = colors[i % colors.length];
+      const building = this.assets.createCompanyBuilding(era.companyName, color, buildingWidth, buildingHeight);
+      building.x = bx;
+      building.y = this.groundY;
+      this.engine.worldStage.addChild(building);
+
+      this.companyBuildings.push({ container: building, x: bx, y: this.groundY, era });
+      bx += width * BUILDING_SPACING_MULTIPLIER;
     }
   }
 
-  private spawnInitialBlocks(): void {
-    let blockX = this.engine.app.screen.width + 200;
-    for (let i = 0; i < 10 && this.projectQueue.length > 0; i++) {
+  private spawnInitialSkills(): void {
+    const { width } = this.engine.app.screen;
+    let sx = width + 150;
+    for (let i = 0; i < 6 && this.projectQueue.length > 0; i++) {
       const project = this.projectQueue.shift()!;
-      this.spawnBlock(project, blockX + i * 300);
+      this.spawnSkill(project, sx + i * SKILL_SPACING);
+    }
+    if (this.projectQueue.length === 0) this.allSkillsSpawned = true;
+  }
+
+  private spawnInitialObstacles(): void {
+    const { width } = this.engine.app.screen;
+
+    for (let i = 0; i < 4; i++) {
+      this.spawnObstacle(width + 120 + i * (width * 0.45 + Math.random() * 80));
     }
   }
 
-  private spawnBlock(project: ProjectDetails, x: number): void {
-    const w = 40 + Math.random() * 30;
-    const h = 20 + Math.random() * 20;
-    const colors = [0xef4444, 0x3b82f6, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899];
-    const color = colors[Math.floor(Math.random() * colors.length)];
-    const tech = project.techStack[Math.floor(Math.random() * project.techStack.length)];
+  private spawnObstacle(x: number): void {
+    const obstacleWidth = 16 + Math.random() * 10;
+    const obstacleHeight = 14 + Math.random() * 8;
+    const g = new Graphics();
+    g.rect(0, 0, obstacleWidth, obstacleHeight);
+    g.fill({ color: 0x475569 });
+    g.stroke({ width: 1, color: 0x64748b });
+    g.x = x;
+    g.y = this.groundY - obstacleHeight;
+    this.engine.worldStage.addChild(g);
+    this.terrainObstacles.push({
+      graphics: g, x, y: this.groundY - obstacleHeight,
+      width: obstacleWidth, height: obstacleHeight,
+    });
+  }
 
-    const block = this.assets.createTechBlock(tech, w, h, color);
-    block.x = x;
-    block.y = this.groundY - h - 10;
-    this.engine.worldStage.addChild(block);
-    this.techBlocks.push({ container: block, x, y: this.groundY - h - 10, width: w, height: h, project, passed: false });
+  private spawnNextSkill(): void {
+    if (this.projectQueue.length === 0) {
+      this.allSkillsSpawned = true;
+      return;
+    }
+    const project = this.projectQueue.shift()!;
+    this.spawnSkill(project, this.engine.app.screen.width + 80);
+    if (this.projectQueue.length === 0) this.allSkillsSpawned = true;
+  }
+
+  private spawnSkill(project: ProjectDetails, x: number): void {
+    const iconType = SKILL_ICON_MAP[project.skillIcon || ''] || 'code';
+    const icon = this.assets.createSkillIcon(iconType, 30);
+    icon.x = x;
+    icon.y = this.groundY - 35;
+    this.engine.worldStage.addChild(icon);
+
+    const labelMap: Record<string, string> = {
+      robot: 'AI Agent',
+      heart: 'Med-Tech',
+      money: 'FinTech',
+      shield: 'Security',
+      database: 'Data',
+      cloud: 'Cloud',
+      code: 'Code',
+      ai: 'Gen AI',
+      doc: 'Docs',
+      sync: 'Sync',
+      cube: 'Infra',
+      cart: 'E-Com',
+    };
+
+    const label = new Text({
+      text: labelMap[iconType] || project.techStack[0] || 'Skill',
+      style: {
+        fill: 0x94a3b8,
+        fontSize: 8,
+        fontFamily: 'monospace',
+      },
+    });
+    label.anchor.set(0.5, 0);
+    label.x = x;
+    label.y = this.groundY - 35 + 18;
+    this.engine.worldStage.addChild(label);
+
+    this.skillItems.push({
+      container: icon,
+      label,
+      x,
+      y: this.groundY - 35,
+      width: 30,
+      height: 30,
+      project,
+      passed: false,
+    });
   }
 
   private update = (): void => {
@@ -162,86 +275,124 @@ export class Mode1RunnerEngine {
 
     this.playerVy += GRAVITY * dt;
     this.playerY += this.playerVy * dt;
-
     if (this.playerY >= this.groundY - PLAYER_SIZE) {
       this.playerY = this.groundY - PLAYER_SIZE;
       this.playerVy = 0;
     }
-
     this.player.x = PLAYER_X;
     this.player.y = this.playerY;
 
     for (const layer of this.parallaxLayers) {
       layer.x -= this.speed * layer.speed * dt;
-      if (layer.x <= -this.engine.app.screen.width) {
-        layer.x += this.engine.app.screen.width;
-      }
+      if (layer.x <= -this.engine.app.screen.width) layer.x += this.engine.app.screen.width;
       layer.graphics.x = layer.x;
     }
 
-    for (let i = this.techBlocks.length - 1; i >= 0; i--) {
-      const block = this.techBlocks[i];
-      block.x -= this.speed * dt;
-      block.container.x = block.x;
+    for (let i = this.companyBuildings.length - 1; i >= 0; i--) {
+      const bld = this.companyBuildings[i];
+      bld.x -= this.speed * dt;
+      bld.container.x = bld.x;
+      if (bld.x < -100) {
+        this.engine.worldStage.removeChild(bld.container);
+        bld.container.destroy({ children: true });
+        this.companyBuildings.splice(i, 1);
+      }
+    }
 
-      if (this.checkAABB(block.x, block.y, block.width, block.height) && !block.passed) {
-        block.passed = true;
+    for (let i = this.terrainObstacles.length - 1; i >= 0; i--) {
+      const obs = this.terrainObstacles[i];
+      obs.x -= this.speed * dt;
+      obs.graphics.x = obs.x;
+      if (this.checkRectCollision(PLAYER_X, this.playerY, PLAYER_SIZE, PLAYER_SIZE, obs.x, obs.y, obs.width, obs.height)) {
+        this.playerY = this.groundY - PLAYER_SIZE;
+        this.playerVy = 0;
+      }
+      if (obs.x < -100) {
+        this.engine.worldStage.removeChild(obs.graphics);
+        obs.graphics.destroy();
+        this.terrainObstacles.splice(i, 1);
+        this.spawnObstacle(this.engine.app.screen.width + 20);
+      }
+    }
+
+    let anySkillLeft = false;
+    for (let i = this.skillItems.length - 1; i >= 0; i--) {
+      const item = this.skillItems[i];
+      item.x -= this.speed * dt;
+      item.container.x = item.x;
+      if (item.x < -100) {
+        this.engine.worldStage.removeChild(item.container);
+        item.container.destroy({ children: true });
+        this.engine.worldStage.removeChild(item.label);
+        item.label.destroy();
+        this.skillItems.splice(i, 1);
+        if (!this.allSkillsSpawned) this.spawnNextSkill();
+        continue;
+      }
+      anySkillLeft = true;
+
+      if (this.checkRectCollision(PLAYER_X, this.playerY, PLAYER_SIZE, PLAYER_SIZE, item.x, item.y, item.width, item.height) && !item.passed) {
+        item.passed = true;
         this.score += 10;
         this.scoreCallback(this.score);
-        this.milestoneCallback(STRATEGIC_CAREER_DATA[0], block.project);
-        this.spawnParticle(block.x, block.y, `+1 XP ${block.project.gameplayMechanics.unlockedSkill || ''}`);
-      }
+        this.milestoneCallback(STRATEGIC_CAREER_DATA[0], item.project);
 
-      if (block.x + block.width < -100) {
-        this.engine.worldStage.removeChild(block.container);
-        block.container.destroy({ children: true });
-        this.techBlocks.splice(i, 1);
+        const label = new Text({
+          text: `+${item.project.achievements[0].slice(0, 30)}`,
+          style: {
+            fill: 0x22d3ee,
+            fontSize: 10,
+            fontFamily: 'monospace',
+            fontWeight: 'bold',
+          },
+        });
+        label.x = item.x;
+        label.y = item.y;
+        label.anchor.set(0.5, 0.5);
+        this.engine.worldStage.addChild(label);
+        this.floatingLabels.push({ text: label, y: item.y, alpha: 1 });
 
-        if (this.projectQueue.length > 0) {
-          const next = this.projectQueue.shift()!;
-          this.spawnBlock(next, this.engine.app.screen.width + 100);
-        }
-      }
-    }
+        const iconType = item.project.skillIcon || 'code';
+        const iconColor: Record<string, number> = {
+          robot: 0x8b5cf6, heart: 0xef4444, money: 0xf59e0b, shield: 0x10b981,
+          database: 0x3b82f6, cloud: 0x64748b, code: 0x22d3ee, ai: 0xec4899,
+          doc: 0x64748b, sync: 0x10b981, cube: 0x8b5cf6, cart: 0x3b82f6,
+        };
+        const effect = this.assets.createCollectEffect(item.x, item.y, iconColor[iconType] || 0x22d3ee, this.engine.app.ticker);
+        this.engine.worldStage.addChild(effect);
 
-    for (const gate of this.eraGates) {
-      gate.x -= this.speed * dt;
-      gate.container.x = gate.x;
+        this.engine.worldStage.removeChild(item.container);
+        item.container.destroy({ children: true });
+        this.engine.worldStage.removeChild(item.label);
+        item.label.destroy();
+        this.skillItems.splice(i, 1);
 
-      if (gate.x + 60 < PLAYER_X && !gate.passed) {
-        gate.passed = true;
-        this.milestoneCallback(gate.era, gate.era.projects[0]);
-      }
-    }
-
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const p = this.particles[i];
-      p.y -= 1.5 * dt;
-      p.alpha -= 0.02 * dt;
-      p.text.y = p.y;
-      p.text.alpha = p.alpha;
-      if (p.alpha <= 0) {
-        this.engine.worldStage.removeChild(p.text);
-        p.text.destroy();
-        this.particles.splice(i, 1);
+        if (!this.allSkillsSpawned) this.spawnNextSkill();
       }
     }
 
-    this.jumpPressed = false;
+    for (let i = this.floatingLabels.length - 1; i >= 0; i--) {
+      const fl = this.floatingLabels[i];
+      fl.y -= 1.2 * dt;
+      fl.alpha -= 0.015 * dt;
+      fl.text.y = fl.y;
+      fl.text.alpha = fl.alpha;
+      if (fl.alpha <= 0) {
+        this.engine.worldStage.removeChild(fl.text);
+        fl.text.destroy();
+        this.floatingLabels.splice(i, 1);
+      }
+    }
+
+    if (this.allSkillsSpawned && !anySkillLeft && this.completionCallback) {
+      this.running = false;
+      this.engine.app.ticker.remove(this.update, this);
+      this.completionCallback();
+    }
   };
 
-  private checkAABB(bx: number, by: number, bw: number, bh: number): boolean {
-    const px = PLAYER_X;
-    const py = this.playerY;
-    return px < bx + bw && px + PLAYER_SIZE > bx && py < by + bh && py + PLAYER_SIZE > by;
-  }
-
-  private spawnParticle(x: number, y: number, text: string): void {
-    const t = this.assets.createFloatingText(text);
-    t.x = x;
-    t.y = y;
-    this.engine.worldStage.addChild(t);
-    this.particles.push({ text: t, y, alpha: 1, lifetime: 60 });
+  private checkRectCollision(ax: number, ay: number, aw: number, ah: number, bx: number, by: number, bw: number, bh: number): boolean {
+    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
   }
 
   jump(): void {

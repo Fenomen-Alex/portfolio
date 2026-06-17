@@ -5,6 +5,7 @@ export interface ProjectDetails {
   duration: string;
   techStack: string[];
   achievements: string[];
+  skillIcon?: 'robot' | 'heart' | 'money' | 'shield' | 'database' | 'cloud' | 'code' | 'ai' | 'doc' | 'sync' | 'cube' | 'cart';
   gameplayMechanics: {
     enemyType?: string;
     unlockedSkill?: string;
@@ -20,51 +21,49 @@ export interface CareerEra {
   timeframe: string;
   globalInfrastructure: string[];
   projects: ProjectDetails[];
+  themeColor: number;
+  summary: string;
 }
 
 export const STRATEGIC_CAREER_DATA: CareerEra[] = [
   {
-    id: 'era-freelance',
-    companyName: 'Freelance',
-    roleTitle: 'Frontend UI Developer',
-    timeframe: '2020 - 2021',
-    globalInfrastructure: ['Git', 'Figma Automation Platforms'],
-    projects: [
-      {
-        id: 'free-layout',
-        title: 'High-Fidelity Component Implementations',
-        role: 'Frontend Developer',
-        duration: '12 Months',
-        techStack: ['HTML5', 'CSS3', 'JavaScript (ES6+)', 'React'],
-        achievements: [
-          'Transformed complex, multi-layered Figma layouts into code.',
-          'Maintained strict layout alignment across legacy and modern viewports.',
-        ],
-        gameplayMechanics: {
-          interactionType: 'collision',
-          unlockedSkill: 'Figma Shield',
-          landmarkGraphic: 'monolith_design_studio',
-        },
-      },
-    ],
-  },
-  {
     id: 'era-bandapixels',
     companyName: 'BandaPixels',
-    roleTitle: 'Fullstack / Frontend Engineer',
-    timeframe: '2021 - 2023',
+    roleTitle: 'Front-End Developer',
+    timeframe: 'Jul 2021 – Aug 2023',
     globalInfrastructure: ['Docker', 'GitHub Actions', 'GitLab CI', 'Jest', 'Cypress'],
+    themeColor: 0x3b82f6,
+    summary: 'UI performance specialist who cut load times 45% and built full-stack features across e-commerce, security, and IoT domains.',
     projects: [
       {
+        id: 'bp-ecommerce',
+        title: 'International Cosmetics E-Commerce Portal',
+        role: 'Frontend Performance Specialist',
+        duration: '6 Months',
+        techStack: ['Next.js', 'Tailwind CSS', 'Lighthouse', 'TypeScript'],
+        achievements: [
+          'Achieved 45% reduction in time-to-interactive via code-splitting and lazy loading.',
+          'Optimized metadata layers to enhance crawl efficiency and SEO visibility.',
+        ],
+        skillIcon: 'cart',
+        gameplayMechanics: {
+          enemyType: 'Layout Shift Golem',
+          interactionType: 'collision',
+          unlockedSkill: 'Core Web Vitals Boost',
+          landmarkGraphic: 'retail_megastore',
+        },
+      },
+      {
         id: 'bp-monolith',
-        title: 'International Hyper-Scale Food & Grocery Delivery Monolith',
+        title: 'Hyper-Scale Food & Grocery Delivery Platform',
         role: 'Fullstack Feature Owner',
         duration: '6 Months',
-        techStack: ['Ruby', 'React', 'React-on-Rails Framework'],
+        techStack: ['Ruby', 'React', 'React-on-Rails', 'PostgreSQL'],
         achievements: [
-          'Owned end-to-end refactoring of core customer onboarding flows with magic-link auth.',
-          'Designed contextual item recommendation widgets embedded within checkout baskets.',
+          'Owned end-to-end refactoring of customer onboarding flows with magic-link auth.',
+          'Designed contextual recommendation widgets embedded in checkout baskets.',
         ],
+        skillIcon: 'cart',
         gameplayMechanics: {
           enemyType: 'Legacy Bug Swarm',
           interactionType: 'collision',
@@ -74,14 +73,15 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
       },
       {
         id: 'bp-cybersec',
-        title: 'Enterprise Cyberhygiene & Threat Mitigation Application',
+        title: 'Enterprise Cyberhygiene & Threat Mitigation App',
         role: 'Refactoring Lead',
         duration: '1 Month',
-        techStack: ['Next.js', 'TypeScript', 'Jest'],
+        techStack: ['Next.js', 'TypeScript', 'Jest', 'ESLint'],
         achievements: [
-          'Spearheaded a codebase migration to strict compiler standards across the product.',
-          'Eliminated loose type declarations raising compilation safety bounds.',
+          'Spearheaded migration to strict compiler standards across the product.',
+          'Eliminated loose type declarations raising compilation safety bounds by 40%.',
         ],
+        skillIcon: 'shield',
         gameplayMechanics: {
           enemyType: 'Any-Type Specter',
           interactionType: 'dialogue',
@@ -90,32 +90,16 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
         },
       },
       {
-        id: 'bp-ecommerce',
-        title: 'International Cosmetics & E-Commerce Web Portal',
-        role: 'Frontend Performance Specialist',
-        duration: '6 Months',
-        techStack: ['Next.js', 'Tailwind CSS', 'Lighthouse Automation Tools'],
-        achievements: [
-          'Achieved a 45% reduction in time-to-interactive metric curves.',
-          'Optimized metadata layers to enhance crawling efficiency and search visibility.',
-        ],
-        gameplayMechanics: {
-          enemyType: 'Layout Shift Golem',
-          interactionType: 'collision',
-          unlockedSkill: 'Core Web Vitals Boost',
-          landmarkGraphic: 'retail_megastore',
-        },
-      },
-      {
         id: 'bp-wearable',
         title: 'Open-Source Telemetry Engine & IoT Hub for Divers',
         role: 'Frontend Team Lead / Architect',
         duration: '6 Months',
-        techStack: ['Next.js', 'Firebase', 'Cloud Firestore', 'Google Cloud APIs (Maps)'],
+        techStack: ['Next.js', 'Firebase', 'Cloud Firestore', 'Google Maps API'],
         achievements: [
-          'Directed design patterns for a distributed frontend team.',
+          'Directed design patterns for a distributed frontend team of 4.',
           'Engineered a custom low-level telemetry parser for diver wearable gear.',
         ],
+        skillIcon: 'database',
         gameplayMechanics: {
           interactionType: 'console',
           unlockedSkill: 'Telemetry Transpiler',
@@ -127,12 +111,13 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
         title: 'Industrial Beverage Fleet Automation Dashboards',
         role: 'Database & Backend Optimization Engineer',
         duration: '6 Months',
-        techStack: ['NestJS', 'TypeORM', 'PostgreSQL', 'Angular 9+', 'AWS Streams'],
+        techStack: ['NestJS', 'TypeORM', 'PostgreSQL', 'Angular 9+', 'AWS Kinesis'],
         achievements: [
-          'Optimized high-concurrency database queries for hardware fleet systems.',
-          'Created Rest API routes in NestJS linking cloud message queues with views.',
+          'Optimized high-concurrency DB queries for hardware fleet tracking.',
+          'Created REST API routes linking cloud message queues with dashboard views.',
           'Executed gradual frontend rewrite from AngularJS to Angular 9+.',
         ],
+        skillIcon: 'database',
         gameplayMechanics: {
           enemyType: 'Query Lock Deadlock',
           interactionType: 'console',
@@ -142,31 +127,33 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
       },
       {
         id: 'bp-ai-widget',
-        title: 'Embeddable Conversational AI Customer Support Interface',
+        title: 'Embeddable Conversational AI Support Interface',
         role: 'Widget Systems Engineer',
         duration: '3 Months',
-        techStack: ['Preact', 'Next.js', 'Vite', 'Websockets'],
+        techStack: ['Preact', 'Next.js', 'Vite', 'WebSockets'],
         achievements: [
-          'Built a lightweight embeddable conversational widget using Preact.',
-          'Engineered an admin dashboard for customization of live agent responses.',
+          'Built a lightweight embeddable conversational widget in Preact.',
+          'Engineered an admin dashboard for live agent response customization.',
         ],
+        skillIcon: 'robot',
         gameplayMechanics: {
           interactionType: 'dialogue',
-          unlockedSkill: 'Asynchronous Socket Bridge',
+          unlockedSkill: 'Async Socket Bridge',
           landmarkGraphic: 'ai_mainframe',
         },
       },
       {
         id: 'bp-adengine',
-        title: 'High-Volume Metadata Aggregator & Programmatic Ad Host',
+        title: 'High-Volume Metadata Aggregator & Ad Platform',
         role: 'Data Pipeline Engineer',
-        duration: '12 Months (Part-Time / ~10h)',
-        techStack: ['Python', 'Next.js', 'Third-Party Media Streams'],
+        duration: '12 Months (Part-Time)',
+        techStack: ['Python', 'Next.js', 'Media Stream APIs', 'JSON'],
         achievements: [
           'Authored parsing workers in Python to ingest media asset graphs.',
-          'Transformed live datasets into cached static JSON files.',
-          'Redesigned programmatic ad delivery layers to maximize monetization.',
+          'Transformed live datasets into cached static JSON, reducing origin load 60%.',
+          'Redesigned programmatic ad delivery to maximize monetization yield.',
         ],
+        skillIcon: 'money',
         gameplayMechanics: {
           interactionType: 'collision',
           unlockedSkill: 'Ad-Blocker Piercer',
@@ -176,11 +163,13 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
     ],
   },
   {
-    id: 'era-mindswitch',
-    companyName: 'Mindswitch',
-    roleTitle: 'Core Fullstack Developer',
-    timeframe: '2023 - 2025',
-    globalInfrastructure: ['Firebase Suite', 'CI/CD Deployment Pipelines'],
+    id: 'era-freelance',
+    companyName: 'Freelance / MindSwitch',
+    roleTitle: 'Full-Stack Developer',
+    timeframe: 'Aug 2023 – Jan 2025',
+    globalInfrastructure: ['Firebase Suite', 'Stripe', 'GitHub Actions', 'FireCMS'],
+    themeColor: 0x10b981,
+    summary: 'Managed full SDLC for clients, integrating Stripe ($100k+ annual) and building custom CMS solutions with Firebase.',
     projects: [
       {
         id: 'ms-healthcare',
@@ -189,43 +178,76 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
         duration: '18 Months',
         techStack: ['Firebase', 'Cloud Firestore', 'FireCMS', 'React', 'TypeScript'],
         achievements: [
-          'Engineered a medical data admin platform on FireCMS for healthcare creators.',
+          'Engineered a medical data admin platform on FireCMS for healthcare content creators.',
           'Resolved heavy format parsing with browser workers for bulk CSV/XLS uploads.',
           'Built extensible content panels with Markdown and rich-text support.',
         ],
+        skillIcon: 'heart',
         gameplayMechanics: {
           interactionType: 'console',
           unlockedSkill: 'Bulk Data Transpiler',
           landmarkGraphic: 'medical_cloud_hub',
         },
       },
+      {
+        id: 'free-cms',
+        title: 'Custom CMS & Stripe Payment Integration',
+        role: 'Full-Stack Developer',
+        duration: '12 Months',
+        techStack: ['Firebase', 'Stripe', 'NestJS', 'TypeScript', 'FireCMS'],
+        achievements: [
+          'Designed and deployed type-safe APIs in NestJS, boosting type coverage 35%.',
+          'Integrated certified Stripe payments processing over $100k annually.',
+          'Automated CI/CD with GitHub Actions + Docker, reducing deploy time 40%.',
+        ],
+        skillIcon: 'money',
+        gameplayMechanics: {
+          interactionType: 'collision',
+          unlockedSkill: 'Payment Gateway Shield',
+          landmarkGraphic: 'fintech_hq',
+        },
+      },
+      {
+        id: 'free-ai',
+        title: 'Third-Party AI Service Integrations',
+        role: 'Integration Engineer',
+        duration: '6 Months',
+        techStack: ['OpenAI API', 'Claude API', 'Next.js', 'WebSockets'],
+        achievements: [
+          'Securely integrated third-party AI services for client projects.',
+          'Built real-time streaming chat interfaces with WebSocket connections.',
+        ],
+        skillIcon: 'ai',
+        gameplayMechanics: {
+          interactionType: 'dialogue',
+          unlockedSkill: 'AI Stream Bridge',
+          landmarkGraphic: 'ai_mainframe',
+        },
+      },
     ],
   },
   {
     id: 'era-genai',
-    companyName: 'Undisclosed (Gen-AI Startup)',
-    roleTitle: 'Senior Fullstack Architect',
-    timeframe: '2025',
-    globalInfrastructure: ['Google Cloud Platform', 'Kubernetes', 'GitHub Workflows'],
+    companyName: 'Undisclosed Gen-AI Startup',
+    roleTitle: 'Senior Fullstack Developer',
+    timeframe: 'Mar 2025 – Dec 2025',
+    globalInfrastructure: ['Google Cloud Platform', 'Kubernetes', 'GitHub Workflows', 'Docker'],
+    themeColor: 0x8b5cf6,
+    summary: 'Architected a high-throughput gen-media platform with Go microservices and Next.js 14+, cutting API latency 35%.',
     projects: [
       {
         id: 'genai-media',
-        title: 'High-Throughput Generative Media Application Engine',
+        title: 'High-Throughput Generative Media Platform',
         role: 'Senior Systems Architect',
         duration: '9 Months',
-        techStack: [
-          'Next.js 14+ (App Router)',
-          'Go (Golang)',
-          'Prisma ORM',
-          'PostgreSQL',
-          'GCP Pub/Sub',
-        ],
+        techStack: ['Next.js 14+ (App Router)', 'Go (Golang)', 'Prisma ORM', 'PostgreSQL', 'GCP Pub/Sub'],
         achievements: [
-          'Designed a Go microservice proxy between AI models and web layer.',
-          'Lowered API response times by 35% via DB tuning and Server Components.',
+          'Designed Go microservice proxy between AI models and web layer.',
+          'Lowered API response times 35% via DB tuning and React Server Components.',
           'Managed background file workflows with GCP Pub/Sub async workers.',
           'Optimized payment pathways to boost conversion and revenue metrics.',
         ],
+        skillIcon: 'robot',
         gameplayMechanics: {
           enemyType: 'Concurrency Overflow',
           interactionType: 'collision',
@@ -238,25 +260,20 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
   {
     id: 'era-beetechy',
     companyName: 'Beetechy LLC',
-    roleTitle: 'Senior Lead Fullstack Engineer',
-    timeframe: '2025 - Present',
-    globalInfrastructure: ['AWS Cloud Infrastructure', 'Terraform', 'Bitbucket Pipelines', 'Docker'],
+    roleTitle: 'Senior Fullstack Architect',
+    timeframe: 'Dec 2025 – Present',
+    globalInfrastructure: ['AWS (EC2, S3, Lambda)', 'Terraform', 'Bitbucket Pipelines', 'Docker'],
+    themeColor: 0xf59e0b,
+    summary: 'Lead architect for a multi-vertical fintech ecosystem (KYC, Tax, Mortgages, Wealth, Insurance) with enterprise HubSpot/DocuSign integrations.',
     projects: [
       {
         id: 'bee-wealth',
-        title: 'Distributed Enterprise Wealth Management Fintech Hub',
+        title: 'Distributed Enterprise Wealth Management Hub',
         role: 'Lead Systems Architect',
         duration: 'Present',
         techStack: [
-          'Express.js',
-          'Prisma ORM',
-          'PostgreSQL',
-          'Playwright',
-          'Next.js',
-          'AWS Lambda',
-          'HubSpot API',
-          'DocuSign SDK',
-          'Conquest API',
+          'Express.js', 'Prisma ORM', 'PostgreSQL', 'Next.js',
+          'AWS Lambda', 'HubSpot API', 'DocuSign SDK', 'Conquest API',
         ],
         achievements: [
           'Engineered core KYC processing and financial planning frameworks.',
@@ -264,11 +281,78 @@ export const STRATEGIC_CAREER_DATA: CareerEra[] = [
           'Designed bidirectional sync engine between local DB and HubSpot CRM.',
           'Constructed serverless AWS Lambda tasks for automated cron jobs.',
         ],
+        skillIcon: 'money',
         gameplayMechanics: {
           enemyType: 'Out-of-Sync Exception',
           interactionType: 'console',
           unlockedSkill: 'Serverless Lambda Blade',
           landmarkGraphic: 'fintech_hq',
+        },
+      },
+      {
+        id: 'bee-kyc',
+        title: 'Multi-Vertical KYC & Tax Preparation Engine',
+        role: 'Distributed Systems Architect',
+        duration: 'Present',
+        techStack: ['AWS Step Functions', 'DynamoDB', 'SQS', 'Lambda', 'TypeScript'],
+        achievements: [
+          'Designed event-driven state machine for KYC verification workflows.',
+          'Architected tax document preparation pipeline with DocuSign e-signatures.',
+          'Implemented idempotent event processing for at-least-once delivery guarantees.',
+        ],
+        skillIcon: 'doc',
+        gameplayMechanics: {
+          interactionType: 'console',
+          unlockedSkill: 'State Machine Weaver',
+          landmarkGraphic: 'security_vault',
+        },
+      },
+      {
+        id: 'bee-sync',
+        title: 'Enterprise CRM Bidirectional Sync Engine',
+        role: 'Integration Architect',
+        duration: 'Present',
+        techStack: ['HubSpot API', 'Webhooks', 'SQS', 'PostgreSQL', 'Prisma'],
+        achievements: [
+          'Built bidirectional sync between local PostgreSQL and HubSpot CRM.',
+          'Handled 10k+ daily sync events with conflict resolution strategies.',
+          'Reduced manual data entry overhead by 70% for operations team.',
+        ],
+        skillIcon: 'sync',
+        gameplayMechanics: {
+          interactionType: 'collision',
+          unlockedSkill: 'Data Sync Pulse',
+          landmarkGraphic: 'logistics_hq',
+        },
+      },
+    ],
+  },
+  {
+    id: 'era-agentic',
+    companyName: 'Agentic AI Engineering',
+    roleTitle: 'AI-Integrated Development Specialist',
+    timeframe: '2026',
+    globalInfrastructure: ['Claude Code', 'Ollama', 'WebStorm', 'OpenCode'],
+    themeColor: 0xec4899,
+    summary: 'Leveraging Claude Code and local LLMs for automated refactoring and architectural audits, increasing velocity up to 60%.',
+    projects: [
+      {
+        id: 'ai-velocity',
+        title: 'AI Velocity-Multiplying Development Workflow',
+        role: 'AI Workflow Engineer',
+        duration: 'Ongoing',
+        techStack: ['Claude Code', 'OpenCode', 'Ollama', 'WebStorm', 'TypeScript'],
+        achievements: [
+          'Leverage Claude Code for automated refactoring and architectural audits.',
+          'Configure local privacy-compliant LLMs via Ollama for real-time dev assistance.',
+          'Integrate agentic plugins in WebStorm for context-aware code generation.',
+          'Achieve up to 60% velocity increase on complex refactoring tasks.',
+        ],
+        skillIcon: 'ai',
+        gameplayMechanics: {
+          interactionType: 'dialogue',
+          unlockedSkill: 'Agentic Auto-Refactor',
+          landmarkGraphic: 'ai_mainframe',
         },
       },
     ],

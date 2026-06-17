@@ -8,11 +8,11 @@ describe('CareerData', () => {
 
   it('should have all employer names', () => {
     const employers = STRATEGIC_CAREER_DATA.map((e) => e.companyName);
-    expect(employers).toContain('Freelance');
     expect(employers).toContain('BandaPixels');
-    expect(employers).toContain('Mindswitch');
-    expect(employers).toContain('Undisclosed (Gen-AI Startup)');
+    expect(employers).toContain('Freelance / MindSwitch');
+    expect(employers).toContain('Undisclosed Gen-AI Startup');
     expect(employers).toContain('Beetechy LLC');
+    expect(employers).toContain('Agentic AI Engineering');
   });
 
   it('each era should have at least one project', () => {

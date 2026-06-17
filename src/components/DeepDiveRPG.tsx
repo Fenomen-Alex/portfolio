@@ -53,7 +53,7 @@ const DeepDiveRPG: Component = () => {
       <ViewportContainer onEngineReady={onEngineReady} />
 
       <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/80 px-4 py-2 rounded text-xs font-mono text-slate-400 z-10">
-        WASD / Arrows to move | E to interact
+        WASD / Arrows / Click to move | E to interact
       </div>
 
       <Show when={selectedEra()}>
