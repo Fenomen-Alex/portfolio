@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { EngineCore } from './EngineCore';
-import { STRATEGIC_CAREER_DATA, CareerEra, ProjectDetails } from '../store/careerData';
+import type { CareerEra, ProjectDetails } from '../store/careerData';
+import { STRATEGIC_CAREER_DATA } from '../store/careerData';
 
 type Tile = 0 | 1;
 

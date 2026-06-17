@@ -1,7 +1,9 @@
-import { Container, Graphics, Text, Sprite, AnimatedSprite } from 'pixi.js';
+import { Graphics, Text, Sprite } from 'pixi.js';
+import type { Container, AnimatedSprite } from 'pixi.js';
 import { EngineCore } from './EngineCore';
 import { AssetManager } from './AssetManager';
-import { STRATEGIC_CAREER_DATA, CareerEra, ProjectDetails } from '../store/careerData';
+import type { CareerEra, ProjectDetails } from '../store/careerData';
+import { STRATEGIC_CAREER_DATA } from '../store/careerData';
 
 interface ParallaxLayer {
   graphics: Graphics;
@@ -23,8 +25,6 @@ interface SkillItem {
 interface CompanyBuilding {
   container: Container;
   x: number;
-  y: number;
-  era: CareerEra;
 }
 
 interface FloatingLabel {
@@ -175,7 +175,7 @@ export class Mode1RunnerEngine {
       building.y = this.groundY;
       this.engine.worldStage.addChild(building);
 
-      this.companyBuildings.push({ container: building, x: bx, y: this.groundY, era });
+      this.companyBuildings.push({ container: building, x: bx });
       bx += width * BUILDING_SPACING_MULTIPLIER;
     }
   }

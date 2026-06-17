@@ -48,13 +48,8 @@ export class EngineCore {
   private initResizeTracking(wrapperRef: HTMLElement): void {
     this.resizeListener = new ResizeObserver(() => {
       this.app.resize();
-      this.recalculateViewportBounds();
     });
     this.resizeListener.observe(wrapperRef);
-  }
-
-  private recalculateViewportBounds(): void {
-    if (!this.app) return;
   }
 
   public teardown(): void {

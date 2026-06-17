@@ -1,7 +1,8 @@
 import { Container, Graphics, Text, TextStyle, Sprite } from 'pixi.js';
 import { EngineCore } from './EngineCore';
 import { AssetManager } from './AssetManager';
-import { STRATEGIC_CAREER_DATA, CareerEra, ProjectDetails } from '../store/careerData';
+import type { CareerEra, ProjectDetails } from '../store/careerData';
+import { STRATEGIC_CAREER_DATA } from '../store/careerData';
 
 export class Mode2NovelEngine {
   private engine: EngineCore;
