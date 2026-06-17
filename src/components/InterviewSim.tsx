@@ -23,7 +23,7 @@ const InterviewSim: Component = () => {
 
       <Show when={details()}>
         {(m) => (
-          <div class="absolute top-16 right-3 w-80 max-h-[60vh] overflow-y-auto z-20 pointer-events-auto">
+          <div class="absolute top-16 right-3 w-[min(20rem,calc(100vw-1.5rem))] max-h-[60vh] overflow-y-auto z-20 pointer-events-auto">
             <div class="metric-card-item bg-slate-900/95 border border-cyan-700 rounded-lg p-4">
               <h3 class="font-semibold text-sm font-mono text-cyan-400">{m().project.title}</h3>
               <p class="text-xs text-slate-300 font-mono mt-1">

@@ -111,6 +111,15 @@ export class Mode3RPGEngine {
     this.originY = Math.floor((h - this.tileSize * ROWS) / 2);
   }
 
+  private handleResize = (): void => {
+    this.computeLayout();
+    this.renderMaze();
+    this.createTerminals();
+    this.renderPlayer();
+    this.placePlayer(this.row, this.col);
+    this.checkProximity();
+  };
+
   start() {
     if (this.running) return;
     this.running = true;
@@ -122,10 +131,12 @@ export class Mode3RPGEngine {
     this.checkProximity();
 
     this.core.app.ticker.add(this.tick, this);
+    window.addEventListener('resize', this.handleResize);
   }
 
   stop() {
     this.running = false;
+    window.removeEventListener('resize', this.handleResize);
     this.core.app.ticker.remove(this.tick, this);
     this.core.worldStage.removeChild(this.container);
     this.container.destroy({ children: true });

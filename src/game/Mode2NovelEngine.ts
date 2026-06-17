@@ -15,16 +15,36 @@ export class Mode2NovelEngine {
   private running = false;
   private companyText!: Text;
   private questionText!: Text;
+  private sceneCon!: Container;
+  private overlayCon!: Container;
+  private viewState: 'list' | 'detail' = 'list';
+  private detailEra: CareerEra | null = null;
+  private detailProject: ProjectDetails | null = null;
 
   constructor(engine: EngineCore, onDisplay: (project: ProjectDetails, era: CareerEra) => void) {
     this.engine = engine;
     this.assets = AssetManager.getInstance();
     this.onDisplay = onDisplay;
     this.speechBubble = null;
+    this.sceneCon = new Container();
+    this.overlayCon = new Container();
   }
 
   start(): void {
     const stage = this.engine.worldStage;
+    stage.addChild(this.sceneCon);
+    stage.addChild(this.overlayCon);
+
+    this.buildScene();
+    this.running = true;
+    this.showEra(0);
+
+    window.addEventListener('resize', this.handleResize);
+  }
+
+  private buildScene(): void {
+    this.sceneCon.removeChildren();
+    const stage = this.sceneCon;
     const { width, height } = this.engine.app.screen;
 
     const bgSprite = new Sprite(EngineCore.getTexture('/images/office-interior.jpg'));
@@ -70,7 +90,7 @@ export class Mode2NovelEngine {
     deskBelow.fill({ color: 0x1a0e06 });
     stage.addChild(deskBelow);
 
-    const avatarSize = 200;
+    const avatarSize = Math.min(200, Math.max(120, height * 0.2));
     const avatarY = deskY + 12;
     const avatarX = width * 0.5;
 
@@ -84,8 +104,8 @@ export class Mode2NovelEngine {
     avatarLight.fill({ color: 0x22d3ee, alpha: 0.015 });
     stage.addChild(avatarLight);
 
-    const laptopW = 130;
-    const laptopH = 82;
+    const laptopW = Math.min(130, Math.max(80, width * 0.14));
+    const laptopH = Math.min(82, Math.max(50, laptopW * 0.63));
     const laptopX = deskX + deskW * 0.08;
     const laptopY = deskY - laptopH * 0.5 + 6;
 
@@ -169,7 +189,7 @@ export class Mode2NovelEngine {
       text: '',
       style: new TextStyle({
         fill: 0x22d3ee,
-        fontSize: 12,
+        fontSize: Math.max(10, Math.min(14, height * 0.018)),
         fontFamily: 'monospace',
         fontWeight: 'bold',
       }),
@@ -182,7 +202,7 @@ export class Mode2NovelEngine {
       text: '',
       style: new TextStyle({
         fill: 0x94a3b8,
-        fontSize: 10,
+        fontSize: Math.max(8, Math.min(12, height * 0.015)),
         fontFamily: 'monospace',
         wordWrap: true,
         wordWrapWidth: width * 0.55,
@@ -196,14 +216,35 @@ export class Mode2NovelEngine {
     stage.addChild(particles);
 
     this.assets.createAvatarIdleAnimation(this.avatar, this.engine.app.ticker, 2.5, 2);
-
-    this.running = true;
-    this.showEra(0);
   }
+
+  private handleResize = (): void => {
+    if (!this.running) return;
+    const idx = this.currentEraIndex;
+    const state = this.viewState;
+    const dEra = this.detailEra;
+    const dProj = this.detailProject;
+
+    this.clearUI();
+    this.clearSpeechBubble();
+    this.sceneCon.removeChildren();
+    this.overlayCon.removeChildren();
+    this.buildScene();
+
+    if (state === 'detail' && dEra && dProj) {
+      this.selectProject(dEra, dProj);
+    } else {
+      this.showEra(idx);
+    }
+  };
 
   private showEra(index: number): void {
     this.clearSpeechBubble();
     this.clearUI();
+
+    this.viewState = 'list';
+    this.detailEra = null;
+    this.detailProject = null;
 
     if (index < 0 || index >= STRATEGIC_CAREER_DATA.length) return;
     this.currentEraIndex = index;
@@ -285,7 +326,7 @@ export class Mode2NovelEngine {
     headerBg.roundRect(panelX - padding, panelY - padding, btnWidth + padding * 2, panelH, 6);
     headerBg.fill({ color: 0x0f172a, alpha: 0.85 });
     headerBg.stroke({ width: 1, color: 0x22d3ee, alpha: 0.1 });
-    this.engine.worldStage.addChild(headerBg);
+    this.overlayCon.addChild(headerBg);
     this.uiElements.push(headerBg);
 
     const title = new Text({
@@ -298,14 +339,14 @@ export class Mode2NovelEngine {
     });
     title.x = panelX;
     title.y = panelY;
-    this.engine.worldStage.addChild(title);
+    this.overlayCon.addChild(title);
     this.uiElements.push(title);
 
     let yOffset = panelY + 14;
     for (const { btn, h } of buttons) {
       btn.x = panelX;
       btn.y = yOffset;
-      this.engine.worldStage.addChild(btn);
+      this.overlayCon.addChild(btn);
       this.uiElements.push(btn);
       yOffset += h + 6;
     }
@@ -316,13 +357,13 @@ export class Mode2NovelEngine {
 
     if (this.currentEraIndex > 0) {
       const prevBtn = this.makeButton('\u25c0 Prev', 90, 24, width * 0.03, height * 0.95, () => this.showEra(this.currentEraIndex - 1));
-      this.engine.worldStage.addChild(prevBtn);
+      this.overlayCon.addChild(prevBtn);
       this.uiElements.push(prevBtn);
     }
 
     if (this.currentEraIndex < STRATEGIC_CAREER_DATA.length - 1) {
       const nextBtn = this.makeButton('Next \u25b6', 90, 24, width * 0.03 + 96, height * 0.95, () => this.showEra(this.currentEraIndex + 1));
-      this.engine.worldStage.addChild(nextBtn);
+      this.overlayCon.addChild(nextBtn);
       this.uiElements.push(nextBtn);
     }
   }
@@ -359,6 +400,10 @@ export class Mode2NovelEngine {
     this.clearSpeechBubble();
     this.clearUI();
 
+    this.viewState = 'detail';
+    this.detailEra = era;
+    this.detailProject = project;
+
     this.companyText.text = `\u25b6 ${project.title}`;
     this.questionText.text = `"Tell me more about ${project.title}..."`;
 
@@ -378,13 +423,16 @@ export class Mode2NovelEngine {
     this.speechBubble = this.assets.createSpeechBubble(answerText, width * 0.4);
     this.speechBubble.x = width * 0.03;
     this.speechBubble.y = height * 0.18;
-    this.engine.worldStage.addChild(this.speechBubble);
+    this.overlayCon.addChild(this.speechBubble);
 
     const backBtn = this.makeButton('Back to Projects', 140, 24, width * 0.03, height * 0.90, () => {
       this.clearSpeechBubble();
+      this.viewState = 'list';
+      this.detailEra = null;
+      this.detailProject = null;
       this.showEra(this.currentEraIndex);
     });
-    this.engine.worldStage.addChild(backBtn);
+    this.overlayCon.addChild(backBtn);
     this.uiElements.push(backBtn);
 
     this.onDisplay(project, era);
@@ -392,7 +440,7 @@ export class Mode2NovelEngine {
 
   private clearSpeechBubble(): void {
     if (this.speechBubble) {
-      this.engine.worldStage.removeChild(this.speechBubble);
+      this.overlayCon.removeChild(this.speechBubble);
       this.speechBubble.destroy({ children: true });
       this.speechBubble = null;
     }
@@ -400,7 +448,7 @@ export class Mode2NovelEngine {
 
   private clearUI(): void {
     for (const el of this.uiElements) {
-      this.engine.worldStage.removeChild(el);
+      this.overlayCon.removeChild(el);
       el.destroy({ children: true });
     }
     this.uiElements = [];
@@ -410,6 +458,7 @@ export class Mode2NovelEngine {
     this.running = false;
     this.speechBubble = null;
     this.uiElements = [];
+    window.removeEventListener('resize', this.handleResize);
     this.engine.worldStage.removeChildren();
   }
 }

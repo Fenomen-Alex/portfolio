@@ -45,7 +45,6 @@ const GRAVITY = 0.5;
 const JUMP_STRENGTH = -10;
 const GROUND_RATIO = 0.78;
 const PLAYER_SIZE = 24;
-const PLAYER_X = 120;
 const BASE_SPEED = 3;
 const DESIRED_INTERVAL_FRAMES = 300;
 const BUILDING_SPACING_MULTIPLIER = 1.2;
@@ -71,6 +70,7 @@ export class Mode1RunnerEngine {
   private player!: AnimatedSprite;
   private playerY = 0;
   private playerVy = 0;
+  private playerX = 120;
   private groundY = 0;
   private parallaxLayers: ParallaxLayer[] = [];
   private skillItems: SkillItem[] = [];
@@ -114,6 +114,7 @@ export class Mode1RunnerEngine {
     const stage = this.engine.worldStage;
     const { width, height } = this.engine.app.screen;
     this.groundY = height * GROUND_RATIO;
+    this.playerX = Math.max(60, Math.min(180, width * 0.18));
 
     const bgSprite = new Sprite(AssetManager.getBackgroundTexture());
     bgSprite.width = width;
@@ -147,7 +148,7 @@ export class Mode1RunnerEngine {
 
     this.player = this.assets.createAnimatedPlayer();
     this.player.anchor.set(0.5, 0.5);
-    this.player.x = PLAYER_X;
+    this.player.x = this.playerX;
     this.player.y = this.groundY - PLAYER_SIZE;
     stage.addChild(this.player);
 
@@ -157,6 +158,7 @@ export class Mode1RunnerEngine {
 
     this.running = true;
     this.engine.app.ticker.add(this.update, this);
+    window.addEventListener('resize', this.handleResize);
   }
 
   private spawnCompanyBuildings(): void {
@@ -185,7 +187,7 @@ export class Mode1RunnerEngine {
   }
 
   private spawnInitialSkills(): void {
-    const firstX = PLAYER_X + this.speed * 120;
+    const firstX = this.playerX + this.speed * 120;
     this.nextSpawnX = firstX + this.skillSpacing;
     const project = this.projectQueue.shift()!;
     this.spawnSkill(project, firstX);
@@ -294,7 +296,7 @@ export class Mode1RunnerEngine {
       this.playerY = this.groundY - PLAYER_SIZE;
       this.playerVy = 0;
     }
-    this.player.x = PLAYER_X;
+    this.player.x = this.playerX;
     this.player.y = this.playerY;
 
     for (const layer of this.parallaxLayers) {
@@ -318,7 +320,7 @@ export class Mode1RunnerEngine {
       const obs = this.terrainObstacles[i];
       obs.x -= this.speed * dt;
       obs.graphics.x = obs.x;
-      if (this.checkRectCollision(PLAYER_X, this.playerY, PLAYER_SIZE, PLAYER_SIZE, obs.x, obs.y, obs.width, obs.height)) {
+      if (this.checkRectCollision(this.playerX, this.playerY, PLAYER_SIZE, PLAYER_SIZE, obs.x, obs.y, obs.width, obs.height)) {
         this.playerY = this.groundY - PLAYER_SIZE;
         this.playerVy = 0;
       }
@@ -346,7 +348,7 @@ export class Mode1RunnerEngine {
       }
       anySkillLeft = true;
 
-      if (this.checkRectCollision(PLAYER_X, this.playerY, PLAYER_SIZE, PLAYER_SIZE, item.x, item.y, item.width, item.height) && !item.passed) {
+      if (this.checkRectCollision(this.playerX, this.playerY, PLAYER_SIZE, PLAYER_SIZE, item.x, item.y, item.width, item.height) && !item.passed) {
         item.passed = true;
         this.score += 10;
         this.scoreCallback(this.score);
@@ -411,6 +413,13 @@ export class Mode1RunnerEngine {
     return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
   }
 
+  private handleResize = (): void => {
+    if (!this.running) return;
+    const { height } = this.engine.app.screen;
+    this.groundY = height * GROUND_RATIO;
+    this.playerY = Math.min(this.playerY, this.groundY - PLAYER_SIZE);
+  };
+
   jump(): void {
     if (this.playerY >= this.groundY - PLAYER_SIZE - 1) {
       this.playerVy = JUMP_STRENGTH;
@@ -419,6 +428,7 @@ export class Mode1RunnerEngine {
 
   stop(): void {
     this.running = false;
+    window.removeEventListener('resize', this.handleResize);
     this.engine.app.ticker.remove(this.update, this);
     this.engine.worldStage.removeChildren();
   }

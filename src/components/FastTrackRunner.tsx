@@ -50,7 +50,7 @@ const FastTrackRunner: Component = () => {
 
         <Show when={milestone()}>
           {(m) => (
-            <div class="absolute top-16 left-4 bg-slate-900/90 border border-cyan-700 rounded-lg p-4 max-w-sm pointer-events-auto">
+            <div class="absolute top-16 left-4 bg-slate-900/90 border border-cyan-700 rounded-lg p-4 max-w-sm w-[min(24rem,calc(100vw-2rem))] pointer-events-auto">
               <div class="font-bold text-cyan-400 font-mono text-sm">{m().era.companyName}</div>
               <div class="text-xs text-slate-300 font-mono mt-1">{m().era.roleTitle}</div>
               <div class="text-xs text-slate-400 font-mono mt-1">{m().era.timeframe}</div>
@@ -62,7 +62,7 @@ const FastTrackRunner: Component = () => {
 
       <Show when={gameComplete()}>
         <div class="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
-          <div class="bg-slate-800 rounded-lg p-8 max-w-md mx-4 text-center">
+          <div class="bg-slate-800 rounded-lg p-8 w-[min(28rem,calc(100vw-2rem))] mx-4 text-center">
             <div class="text-4xl mb-4">🎉</div>
             <h2 class="text-2xl font-bold font-mono text-cyan-400 mb-2">Career Complete!</h2>
             <p class="text-slate-300 font-mono text-sm mb-6">
