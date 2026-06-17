@@ -67,6 +67,9 @@ export class Mode3RPGEngine {
   private nearIdx = -1;
   private glowCons: Container[] = [];
 
+  private autoPath: [number, number][] = [];
+  private autoCallback: (() => void) | null = null;
+
   private running = false;
 
   constructor(core: EngineCore, onAccess: (era: CareerEra, project: ProjectDetails) => void) {
@@ -188,6 +191,18 @@ export class Mode3RPGEngine {
       }
     }
 
+    if (!this.moving && this.autoPath.length > 0) {
+      const next = this.autoPath.shift()!;
+      const dr = next[0] - this.row;
+      const dc = next[1] - this.col;
+      this.tryMove(dr, dc);
+      if (this.autoPath.length === 0 && this.autoCallback) {
+        const cb = this.autoCallback;
+        this.autoCallback = null;
+        cb();
+      }
+    }
+
     const phase = Date.now() / 800;
     for (let i = 0; i < this.glowCons.length; i++) {
       this.glowCons[i].alpha = 0.12 + Math.sin(phase + i * 1.7) * 0.08;
@@ -196,6 +211,47 @@ export class Mode3RPGEngine {
     this.prompt.x = this.playerCon.x;
     this.prompt.y = this.playerCon.y + this.tileSize * 0.45;
   };
+
+  private findPath(fromRow: number, fromCol: number, toRow: number, toCol: number): [number, number][] | null {
+    if (fromRow === toRow && fromCol === toCol) return [];
+    if (MAZE[toRow][toCol] === 1) return null;
+
+    const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    const parent: ([number, number] | null)[][] = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    const queue: [number, number][] = [[fromRow, fromCol]];
+    visited[fromRow][fromCol] = true;
+    const dirs: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+    while (queue.length > 0) {
+      const [r, c] = queue.shift()!;
+      if (r === toRow && c === toCol) {
+        const path: [number, number][] = [];
+        let cur: [number, number] | null = [toRow, toCol];
+        while (cur) {
+          path.unshift(cur);
+          const [pr, pc] = cur;
+          if (pr === fromRow && pc === fromCol) break;
+          cur = parent[pr][pc];
+        }
+        return path;
+      }
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !visited[nr][nc] && MAZE[nr][nc] === 0) {
+          visited[nr][nc] = true;
+          parent[nr][nc] = [r, c];
+          queue.push([nr, nc]);
+        }
+      }
+    }
+    return null;
+  }
+
+  private autoNavigate(path: [number, number][], onArrival: () => void): void {
+    this.autoPath = path;
+    this.autoCallback = onArrival;
+  }
 
   private renderMaze() {
     const T = this.tileSize;
@@ -249,6 +305,11 @@ export class Mode3RPGEngine {
 
       const color = ERA_COLORS[term.eraIdx];
 
+      const hitArea = new Graphics();
+      hitArea.circle(0, 0, this.tileSize * 0.38);
+      hitArea.fill({ color: 0xffffff, alpha: 0.01 });
+      tcon.addChild(hitArea);
+
       const ring = new Graphics();
       ring.circle(0, 0, this.tileSize * 0.22);
       ring.stroke({ color, width: 1.5, alpha: 0.5 });
@@ -278,8 +339,27 @@ export class Mode3RPGEngine {
       label.y = this.tileSize * 0.4;
       tcon.addChild(label);
 
+      tcon.eventMode = 'static';
+      tcon.cursor = 'pointer';
+      tcon.on('pointerdown', () => {
+        if (this.row === term.row && this.col === term.col) {
+          this.interactByIndex(i);
+          return;
+        }
+        const path = this.findPath(this.row, this.col, term.row, term.col);
+        if (path) {
+          this.autoNavigate(path, () => this.interactByIndex(i));
+        }
+      });
+
       this.terminalCon.addChild(tcon);
     });
+  }
+
+  private interactByIndex(idx: number): void {
+    const t = TERMINALS[idx];
+    const era = STRATEGIC_CAREER_DATA[t.eraIdx];
+    this.onAccess(era, era.projects[0]);
   }
 
   private checkProximity() {
