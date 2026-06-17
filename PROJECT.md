@@ -1,272 +1,282 @@
-# SYSTEM COMPILER SPECIFICATION: MULTI-MODE INTERACTIVE PORTFOLIO ENGINE
+# SYSTEM SPECIFICATION AND REFACTORING BLUEPRINT: MULTI-MODE INTERACTIVE PORTFOLIO ENGINE
 
-## System Role & Execution Context
+## EXECUTION CONTEXT & MANDATE
 
-You are an expert autonomous software engineer agent tasked with executing the end-to-end (E2E) scaffolding, implementation, data serialization, and testing orchestration of an interactive cross-platform portfolio application.
+You are an advanced, autonomous engineering agent specializing in creative technology, system architecture, and hardware-accelerated rendering pipelines. You are tasked with implementing a highly interactive, gameified portfolio application from scratch using a single code repository.
 
-### Core System Stack
+The engine uses a single shared career dataset to drive three distinct user experience modes tailored for technical and non-technical recruiters. The application must build as a static single-page application (SPA) optimized for GitHub Pages, while maintaining full compatibility with desktop wrappers (Tauri via Rust/Webview2/WebKit) and mobile engines (Capacitor wrapper projects).
 
-* **UI Framework:** SolidJS (Fine-grained reactivity, zero virtual DOM)
-* **Graphics Engine:** PixiJS (v8) (WebGPU native layer with WebGL automated fallback)
-* **Build Utility & Bundler:** Vite
-* **Styling System:** Tailwind CSS
-* **Cross-Platform Runtimes:** Tauri (Native Desktop Wrapper via Rust) & Capacitor (Native Mobile Webview Engine)
+### Core Architecture Stack
 
----
-
-## 1. Directory Architecture Blueprint
-
-Execute code-generation according to this strict directory layout:
-
-```text
-├── .config/
-│   ├── tauri.conf.json         # Desktop runtime wrapper specifications
-│   └── capacitor.config.ts     # Mobile runtime environment configurations
-├── src/
-│   ├── assets/                 # Lightweight CC0 base tilesets and sprite sheets
-│   ├── components/             # Shared HTML/Tailwind CSS HUD overlays and Modals
-│   │   ├── NavigationHeader.tsx# Universal HUD persistent navigation bar
-│   │   ├── ResumeModal.tsx     # Comprehensive, readable fallback plain-text CV
-│   │   └── ViewportContainer.tsx# Smart aspect-ratio wrapper for canvas
-│   ├── game/                   # PixiJS Canvas Engine Subsystem
-│   │   ├── EngineCore.ts       # PixiJS Application initialization and resizing
-│   │   ├── InputController.ts  # Universal touch, pointer, and keyboard hook mapper
-│   │   ├── Mode1Runner.ts      # Horizontal Endless Runner logic pipeline
-│   │   ├── Mode2VisualNovel.ts # Dialogue engine, choices graph, and scene state
-│   │   └── Mode3RPG.ts         # Top-down tilemap and collision matrix tracker
-│   ├── store/
-│   │   ├── GlobalStore.tsx     # Central SolidJS Context providing game state
-│   │   └── careerData.ts       # Anonymized enterprise asset data engine source
-│   ├── index.tsx               # Application root bootstrap
-│   └── App.tsx                 # Main State Screen Switcher Routing Matrix
-├── tests/
-│   ├── unit/                   # Vitest business logic and state checks
-│   ├── e2e-web/                # Playwright Web browser validation suites
-│   ├── e2e-desktop/            # Playwright + Tauri automation tests
-│   └── e2e-mobile/             # Device emulator configuration verification scripts
-├── package.json                # Complex multi-platform script definition matrix
-├── tailwind.config.js          # Design system utility mapping
-└── vite.config.ts              # Absolute path alias and target compiler setup
-
-```
+* **UI Framework:** SolidJS (Fine-grained reactivity, signals, no Virtual DOM overhead)
+* **Graphics Engine:** PixiJS (v8) (WebGPU-native rendering layer with automatic WebGL pipeline fallbacks)
+* **Bundler & Orchestrator:** Vite + TypeScript (Strict mode)
+* **Styles & Design Tokens:** Tailwind CSS
+* **Target Environments:** Web (GitHub Pages static host), Desktop (Tauri binary), Mobile (Capacitor iOS/Android wrappers)
 
 ---
 
-## 2. Core Career Data Source Serialization (`src/store/careerData.ts`)
+## 1. COMPREHENSIVE ANONYMIZED CAREER MATRIX (`src/store/careerData.ts`)
 
-Embed this sanitized, exhaustive payload inside the system data store. To preserve non-disclosure agreements, do not expose end-client brands or proprietary code patterns outside of the parent agency/employer nodes (`Freelance`, `BandaPixels`, `Mindswitch`, `Undisclosed Gen-AI Startup`, `Beetechy LLC`).
+You must parse and ingest this exhaustive, sanitized industry track into the global reactive store context. Under strict non-disclosure compliance protocols, all underlying client brand-identities are scrubbed and abstracted into generic technical descriptions. Only the parent agency or employer structures (**Freelance, BandaPixels, Mindswitch, Undisclosed Gen-AI Startup, Beetechy LLC**) are legally exposed.
 
 ```typescript
-export interface ProjectRecord {
+export interface ProjectDetails {
   id: string;
-  type: 'project' | 'milestone';
   title: string;
   role: string;
   duration: string;
   techStack: string[];
-  metrics: string[];
-  narrative: string;
+  achievements: string[];
+  gameplayMechanics: {
+    enemyType?: string;
+    unlockedSkill?: string;
+    interactionType: 'collision' | 'dialogue' | 'console';
+    landmarkGraphic: string;
+  };
 }
 
 export interface CareerEra {
   id: string;
-  employer: string;
+  companyName: string;
+  roleTitle: string;
   timeframe: string;
-  coreCompetencies: string[];
-  projects: ProjectRecord[];
+  globalInfrastructure: string[];
+  projects: ProjectDetails[];
 }
 
-export const CAREER_DATA_MATRIX: CareerEra[] = [
+export const STRATEGIC_CAREER_DATA: CareerEra[] = [
   {
     id: "era-freelance",
-    employer: "Freelance",
+    companyName: "Freelance",
+    roleTitle: "Frontend UI Developer",
     timeframe: "2020 - 2021",
-    coreCompetencies: ["Figma-to-Code", "Component Architecture", "Semantic Markup", "Responsive Design"][cite: 1],
+    globalInfrastructure: ["Git", "Figma Automation Platforms"],
     projects: [
       {
-        id: "free-ui",
-        type: "project",
-        title: "High-Fidelity Interface Interfaces",
-        role: "Frontend UI Developer",
+        id: "free-layout",
+        title: "High-Fidelity Component Implementations",
+        role: "Frontend Developer",
         duration: "12 Months",
-        techStack: ["HTML5", "CSS3", "JavaScript (ES6+)", "React"][cite: 1],
-        metrics: [
-          "Successfully translated highly intricate Figma compositions into semantic, cross-browser compliant applications[cite: 1].",
-          "Maintained responsive layouts scaling cleanly from small mobile screens to widescreen viewports."
+        techStack: ["HTML5", "CSS3", "JavaScript (ES6+)", "React"],
+        achievements: [
+          "Transformed complex, multi-layered Figma layouts into high-performance, responsive, semantic component code representations.",
+          "Maintained strict layout alignment and cross-browser consistency across legacy and modern rendering viewports."
         ],
-        narrative: "Engineered scalable presentation layers for external digital marketing entities under strict confidentiality agreements, prioritizing clean component composition[cite: 1]."
+        gameplayMechanics: {
+          interactionType: "collision",
+          unlockedSkill: "Figma Shield",
+          landmarkGraphic: "monolith_design_studio"
+        }
       }
     ]
   },
   {
     id: "era-bandapixels",
-    employer: "BandaPixels",
+    companyName: "BandaPixels",
+    roleTitle: "Fullstack / Frontend Engineer",
     timeframe: "2021 - 2023",
-    coreCompetencies: ["Distributed Monoliths", "TypeScript Migrations", "SEO Optimization", "IoT Stream Parsing", "Database Optimization"][cite: 1],
-Monolithic Frameworks  },
+    globalInfrastructure: ["Docker", "GitHub Actions", "GitLab CI", "Jest", "Cypress"],
     projects: [
       {
-        id: "bp-proj-a",
-        type: "project",
-        title: "International Food & Groceries Delivery Pipeline",
-        role: "Fullstack Engineer",
+        id: "bp-monolith",
+        title: "International Hyper-Scale Food & Grocery Delivery Monolith",
+        role: "Fullstack Feature Owner",
         duration: "6 Months",
-        techStack: ["Ruby", "React", "React-on-Rails Monolith"][cite: 1],
-        metrics: [
-          "Spearheaded redesign of core checkout flow and transaction system screens, improving total user conversion metrics[cite: 1].",
-          "Architected security updates for authentication infrastructure including magic-link token logic and automated transaction emails[cite: 1].",
-          "Designed smart contextual cross-sell/up-sell elements directly inside active shopping baskets to grow platform monetization loops[cite: 1]."
+        techStack: ["Ruby", "React", "React-on-Rails Framework"],
+        achievements: [
+          "Owned end-to-end refactoring of core customer onboarding flows, launching secure magic-link email authentication modules and layout screens.",
+          "Designed and shipped high-conversion contextual item recommendation widgets embedded directly within active checkout baskets, boosting client platform monetization loops."
         ],
-        narrative: "Owned critical optimization and authentication streams within a massive, international multi-tenant marketplace platform[cite: 1]."
+        gameplayMechanics: {
+          enemyType: "Legacy Bug Swarm",
+          interactionType: "collision",
+          unlockedSkill: "Magic Link Projectile",
+          landmarkGraphic: "logistics_hq"
+        }
       },
       {
-        id: "bp-proj-b",
-        type: "project",
-        title: "Enterprise Cybersecurity & Cyberhygiene Suite",
-        role: "Lead Refactoring Engineer",
+        id: "bp-cybersec",
+        title: "Enterprise Cyberhygiene & Threat Mitigation Application",
+        role: "Refactoring Lead",
         duration: "1 Month",
-        techStack: ["Next.js", "TypeScript", "Jest"][cite: 1],
-        metrics: [
-          "Migrated an entire enterprise codebase over to strict compiler configurations (`tsconfig.json` strict mode)[cite: 1].",
-          "Fixed lingering structural vulnerabilities, increasing build-time runtime safety bounds and reducing regression vectors[cite: 1]."
+        techStack: ["Next.js", "TypeScript", "Jest"],
+        achievements: [
+          "Spearheaded a codebase migration to strict compiler standards (`tsconfig.json` strict mode) across the distributed product application.",
+          "Eliminated loose type declarations and implicit any parameters, raising compilation safety bounds and cutting production runtime exceptions."
         ],
-        narrative: "Retained by a major insurance group to isolate and repair loose typing patterns across an expansive multi-developer codebase[cite: 1]."
+        gameplayMechanics: {
+          enemyType: "Any-Type Specter",
+          interactionType: "dialogue",
+          unlockedSkill: "Strict Compiler Blade",
+          landmarkGraphic: "security_vault"
+        }
       },
       {
-        id: "bp-proj-c",
-        type: "project",
-        title: "E-Commerce Cosmetics & Health Portal",
-        role: "Frontend Performance Engineer",
+        id: "bp-ecommerce",
+        title: "International Cosmetics & E-Commerce Web Portal",
+        role: "Frontend Performance Specialist",
         duration: "6 Months",
-        techStack: ["Next.js", "Tailwind CSS", "Lighthouse API"][cite: 1],
-        metrics: [
-          "Achieved a 45% aggregate reduction in application load time and time-to-interactive scores[cite: 1].",
-          "Re-engineered meta layouts and semantic tags to boost global search index visibility and crawler ingestion profiles[cite: 1]."
+        techStack: ["Next.js", "Tailwind CSS", "Lighthouse Automation Tools"],
+        achievements: [
+          "Redesigned structural interface architectures in Next.js, achieving an absolute 45% reduction in time-to-interactive metric curves.",
+          "Optimized metadata layers, schema marks, and document semantics to enhance crawling efficiency and search visibility."
         ],
-        narrative: "Drove deep performance profile changes on a highly trafficked retail web application targeting international consumer bases[cite: 1]."
+        gameplayMechanics: {
+          enemyType: "Layout Shift Golem",
+          interactionType: "collision",
+          unlockedSkill: "Core Web Vitals Boost",
+          landmarkGraphic: "retail_megastore"
+        }
       },
       {
-        id: "bp-proj-d",
-        type: "project",
-        title: "Open-Source Telemetry Interface for Scuba Divers",
-        role: "Frontend Team Lead",
+        id: "bp-wearable",
+        title: "Open-Source Telemetry Engine & IoT Hub for Divers",
+        role: "Frontend Team Lead / Architect",
         duration: "6 Months",
-        techStack: ["Next.js", "Firebase", "Cloud Firestore", "Google Cloud APIs (Maps)"][cite: 1],
-        metrics: [
-          "Directed design directions and mentored active software developers on application architecture guidelines[cite: 1].",
-          "Personally authored an automated low-level data extraction tool to decode binary files direct from diver wearable equipment[cite: 1].",
-          "Automated form initialization with extracted telemetry including depth metrics and breathing oxygen levels[cite: 1]."
+        techStack: ["Next.js", "Firebase", "Cloud Firestore", "Google Cloud APIs (Maps)"],
+        achievements: [
+          "Directed day-to-day work tasks and established structural design patterns for a distributed frontend software development team.",
+          "Personally engineered a custom low-level telemetry parser capable of reading binary data packets directly from diver wearable gear to auto-fill depth and oxygen metric logs."
         ],
-        narrative: "Led a software team constructing telemetry charting engines integrating with real-time mapping platforms[cite: 1]."
+        gameplayMechanics: {
+          interactionType: "console",
+          unlockedSkill: "Telemetry Transpiler",
+          landmarkGraphic: "marine_base"
+        }
       },
       {
-        id: "bp-proj-e",
-        type: "project",
-        title: "Industrial Beverage IoT Automation Infrastructure",
-        role: "Backend Database Specialist",
+        id: "bp-industrial",
+        title: "Industrial Beverage Fleet Automation Dashboards",
+        role: "Database & Backend Optimization Engineer",
         duration: "6 Months",
-        techStack: ["NestJS", "TypeORM", "PostgreSQL", "Angular 9+", "AWS IoT Core"][cite: 1],
-        metrics: [
-          "Optimized relational query execution models inside TypeORM to scale through heavy historical machine datasets[cite: 1].",
-          "Created modular API pathways inside NestJS to stream device statuses fetched from cloud messaging queues[cite: 1].",
-          "Managed a gradual architectural frontend rewrite, updating legacy AngularJS configurations over to modern Angular 9+ layers[cite: 1]."
+        techStack: ["NestJS", "TypeORM", "PostgreSQL", "Angular 9+", "AWS Streams"],
+        achievements: [
+          "Optimized high-concurrency database queries inside TypeORM and PostgreSQL to process continuous asset streams from hardware fleet systems.",
+          "Created modern Rest API routes in NestJS linking cloud message queues with client views.",
+          "Executed a gradual enterprise frontend rewrite migrating legacy AngularJS files safely over to Angular 9+ wrappers."
         ],
-        narrative: "Optimized data processing layers handling continuous sensory information from fleet hardware automation setups[cite: 1]."
+        gameplayMechanics: {
+          enemyType: "Query Lock Deadlock",
+          interactionType: "console",
+          unlockedSkill: "Query Indexer Laser",
+          landmarkGraphic: "automation_refinery"
+        }
       },
       {
-        id: "bp-proj-f",
-        type: "project",
-        title: "Conversational AI Embedded Chat Widget",
-        role: "Widget Architecture Engineer",
+        id: "bp-ai-widget",
+        title: "Embeddable Conversational AI Customer Support Interface",
+        role: "Widget Systems Engineer",
         duration: "3 Months",
-        techStack: ["Preact", "Next.js", "Vite", "Websockets"][cite: 1],
-        metrics: [
-          "Developed an embeddable customer chat widget utilizing Preact to keep bundle sizes minimal and preserve host site loading times[cite: 1].",
-          "Created a management panel using Next.js for client modification of chatbot responses and training configurations[cite: 1]."
+        techStack: ["Preact", "Next.js", "Vite", "Websockets"],
+        achievements: [
+          "Built a lightweight, embeddable conversational widget using Preact to minimize final script payloads and protect host-site paint speeds.",
+          "Engineered an administrative dashboard setup using Next.js for rapid customization of live agent responses and widget features."
         ],
-        narrative: "Built modular, lightweight embed scripts capable of injecting conversational tools into global client environments seamlessly[cite: 1]."
+        gameplayMechanics: {
+          interactionType: "dialogue",
+          unlockedSkill: "Asynchronous Socket Bridge",
+          landmarkGraphic: "ai_mainframe"
+        }
       },
       {
-        id: "bp-proj-g",
-        type: "project",
-        title: "Automated Metadata Parsing & Ad Optimization System",
-        role: "Data Systems Engineer",
-        duration: "12 Months (Part-Time)",
-        techStack: ["Python", "Next.js", "Rest APIs (Spotify / Apple Music / Deezer / SoundCloud)"][cite: 1],
-        metrics: [
-          "Authored robust data scrapers in Python to continuously fetch and ingest media data arrays from upstream streaming targets[cite: 1].",
-          "Generated structured, cached files to optimize Next.js frontend load behaviors[cite: 1].",
-          "Optimized banner display parameters and layout layers, driving higher ad-click click-through-rates and inventory value[cite: 1]."
+        id: "bp-adengine",
+        title: "High-Volume Metadata Aggregator & Programmatic Ad Host",
+        role: "Data Pipeline Engineer",
+        duration: "12 Months (Part-Time / ~10h)",
+        techStack: ["Python", "Next.js", "Third-Party Media Streams (Spotify/Apple/Deezer)"],
+        achievements: [
+          "Authored robust parsing workers in Python to ingest structural media asset graphs from external content provider endpoints.",
+          "Transformed live datasets into cached static JSON files to support fast page updates.",
+          "Redesigned frontend programmatic ad component delivery layers to maximize monetization spaces and click metrics."
         ],
-        narrative: "Created an autonomous media content parser focused on programmatic ad placement monetization metrics[cite: 1]."
+        gameplayMechanics: {
+          interactionType: "collision",
+          unlockedSkill: "Ad-Blocker Piercer",
+          landmarkGraphic: "media_syndicate"
+        }
       }
     ]
   },
   {
     id: "era-mindswitch",
-    employer: "Mindswitch",
+    companyName: "Mindswitch",
+    roleTitle: "Core Fullstack Developer",
     timeframe: "2023 - 2025",
-    coreCompetencies: ["Healthcare Architecture", "FireCMS Modding", "Data Parsing Pipelines", "In-Browser Rich-Text Processing"][cite: 1],
+    globalInfrastructure: ["Firebase Suite", "CI/CD Deployment Pipelines"],
     projects: [
       {
-        id: "ms-cms",
-        type: "project",
-        title: "Healthcare/Mental Health Platform CMS Suite",
-        role: "Core Fullstack Developer",
+        id: "ms-healthcare",
+        title: "Healthcare Enterprise Content Management Engine",
+        role: "Core Infrastructure Engineer",
         duration: "18 Months",
-        techStack: ["Firebase", "Cloud Firestore", "FireCMS", "React", "TypeScript"][cite: 1],
-        metrics: [
-          "Designed a custom web CMS via FireCMS allowing non-technical medical personnel to organize operational data objects[cite: 1].",
-          "Engineered file parsing streams resolving high-throughput `.csv` and `.xls` system import/export tasks smoothly[cite: 1].",
-          "Engineered customizable rich-text, HTML, and Markdown block editors running inside the browser view[cite: 1]."
+        techStack: ["Firebase", "Cloud Firestore", "FireCMS", "React", "TypeScript"],
+        achievements: [
+          "Engineered a medical data administration platform built on top of FireCMS, streamlining workflows for non-technical healthcare creators.",
+          "Resolved heavy format parsing hurdles by writing optimized browser file workers to handle massive bulk `.csv` and `.xls` uploads.",
+          "Built extensible web content panels supporting interactive Markdown, custom HTML layouts, and complex rich-text transformations."
         ],
-        narrative: "Constructed compliant backend administrative portals built to feed configuration values out to a network of healthcare services[cite: 1]."
+        gameplayMechanics: {
+          interactionType: "console",
+          unlockedSkill: "Bulk Data Transpiler",
+          landmarkGraphic: "medical_cloud_hub"
+        }
       }
     ]
   },
   {
     id: "era-genai",
-    employer: "Undisclosed (Gen-AI Startup)",
+    companyName: "Undisclosed (Gen-AI Startup)",
+    roleTitle: "Senior Fullstack Architect",
     timeframe: "2025",
-    coreCompetencies: ["Generative Pipelines", "Go Middleware", "Pub/Sub Messaging", "Subscription Engine Scaling"][cite: 1],
+    globalInfrastructure: ["Google Cloud Platform", "Kubernetes", "GitHub Workflows"],
     projects: [
       {
-        id: "ai-core",
-        type: "project",
-        title: "High-Throughput Generative Media Platform",
-        role: "Senior Fullstack Architect",
+        id: "genai-media",
+        title: "High-Throughput Generative Media Application Engine",
+        role: "Senior Systems Architect",
         duration: "9 Months",
-        techStack: ["Next.js 14+ (App Router)", "Go", "Prisma ORM", "PostgreSQL", "Google Cloud Pub/Sub"][cite: 1],
-        metrics: [
-          "Architected an intermediate Go messaging service between artificial intelligence engine layers and the public application tier[cite: 1].",
-          "Lowered total system API processing latencies by 35% through query tuning and server component streaming[cite: 1].",
-          "Managed asynchronous job processing using Google Cloud Pub/Sub workers for heavy tasks, including watermarking pipelines[cite: 1].",
-          "Redesigned billing screens and checkouts to drive greater user conversion and subscription earnings[cite: 1]."
+        techStack: ["Next.js 14+ (App Router)", "Go (Golang)", "Prisma ORM", "PostgreSQL", "GCP Pub/Sub"],
+        achievements: [
+          "Designed an intermediate Go microservice acting as a middleware proxy between core AI models and the web presentation layer.",
+          "Lowered total platform API response times by 35% using database structural updates and Server Component streaming mechanics.",
+          "Managed background file workflows with GCP Pub/Sub asynchronous workers to execute compute-heavy watermarking jobs.",
+          "Optimized high-value payment pathways and user plan interfaces to boost user upgrades and platform revenue metrics."
         ],
-        narrative: "Engineered scalable pipeline wrappers around heavy generative media logic to handle spikes over 10,000 daily active users[cite: 1]."
+        gameplayMechanics: {
+          enemyType: "Concurrency Overflow",
+          interactionType: "collision",
+          unlockedSkill: "Go Routine Shield",
+          landmarkGraphic: "neural_cluster_datacenter"
+        }
       }
     ]
   },
   {
     id: "era-beetechy",
-    employer: "Beetechy LLC",
+    companyName: "Beetechy LLC",
+    roleTitle: "Senior Lead Fullstack Engineer",
     timeframe: "2025 - Present",
-    coreCompetencies: ["Fintech Architecture", "KYC Automated Engines", "CRM Bidirectional Synchronization", "Serverless Infrastructure Orchestration"][cite: 1],
+    globalInfrastructure: ["AWS Cloud Infrastructure", "Terraform", "Bitbucket Pipelines", "Docker"],
     projects: [
       {
-        id: "bee-fintech",
-        type: "project",
-        title: "Distributed North American Wealth Management Ecosystem",
-        role: "Senior Fullstack Architect / Lead Developer",
+        id: "bee-wealth",
+        title: "Distributed Enterprise Wealth Management Fintech Hub",
+        role: "Lead Systems Architect",
         duration: "Present",
-        techStack: ["Express.js", "Prisma ORM", "PostgreSQL", "Next.js", "AWS Lambda", "HubSpot API", "DocuSign SDK", "Conquest API"][cite: 1],
-        metrics: [
-          "Engineered core system workflows: a secure KYC processing module and an automated financial modeling connector[cite: 1].",
-          "Integrated an API pipeline bridging client questionnaires with advanced financial engines[cite: 1].",
-          "Created a bidirectional data sync service connecting HubSpot CRM with local assets to update records instantly[cite: 1].",
-          "Built event-driven background handlers using AWS Lambda, cron routines, and system scripts to maintain multi-source alignment[cite: 1]."
+        techStack: ["Express.js", "Prisma ORM", "PostgreSQL", "Playwright", "Next.js", "AWS Lambda", "HubSpot API", "DocuSign SDK", "Conquest API"],
+        achievements: [
+          "Engineered and deployed the primary application foundations: a secure, automated KYC processing system and a financial planning framework.",
+          "Built a complex API bridge to securely transfer active client configuration values out to the external Conquest modeling platform.",
+          "Designed a bidirectional synchronization engine mapping local database entities to the HubSpot CRM API to pre-fill security forms automatically.",
+          "Constructed scalable serverless tasks via AWS Lambda, running automated cron jobs and scripts to sync financial records without service drops."
         ],
-        narrative: "Lead engineer establishing security, structure, and automated integrations for a highly critical wealth asset toolset[cite: 1]."
+        gameplayMechanics: {
+          enemyType: "Out-of-Sync Exception",
+          interactionType: "console",
+          unlockedSkill: "Serverless Lambda Blade",
+          landmarkGraphic: "fintech_hq"
+        }
       }
     ]
   }
@@ -276,14 +286,48 @@ Monolithic Frameworks  },
 
 ---
 
-## 3. End-to-End Application State & Routing Matrix
+## 2. DIRECTORY STRUCTURE GENERATION SPECIFICATION
 
-### Core App Shell Architecture (`src/App.tsx`)
+Generate all source scripts according to this exact structural directory blueprint:
 
-Implement a root screen switcher managed via reactive primitives. A persistent navigation header must provide single-click transitions between the core interactive modes and a standard plaintext resume view.
+```text
+├── .config/
+│   ├── tauri.conf.json              # Tauri environment wrapper configs
+│   └── capacitor.config.ts          # Mobile webview engine configurations
+├── src/
+│   ├── components/                  # SolidJS DOM layout wrappers & UI Overlays
+│   │   ├── NavigationHeader.tsx     # Permanent route selector widget
+│   │   ├── ModeSelector.tsx         # Main entry portal choice interface
+│   │   ├── HUDOverlay.tsx           # Runtime game status & metric board
+│   │   └── ResumeModal.tsx          # Fast plain-text traditional CV modal
+│   ├── game/                        # Hardware Canvas Render Pipeline
+│   │   ├── EngineCore.ts            # PixiJS Application lifecycle wrapper
+│   │   ├── AssetManager.ts          # Texture packer loading and sprite caching
+│   │   ├── ShaderSystem.ts          # Custom CRT/Bloom fragment configurations
+│   │   ├── Mode1RunnerEngine.ts     # Collision-based endless loop runner logic
+│   │   ├── Mode2NovelEngine.ts      # Dialogue-based interface graphing engine
+│   │   └── Mode3RPGEngine.ts        # Top-down isometric grid collision system
+│   ├── store/
+│   │   ├── GlobalStore.tsx          # Context layer for active state patterns
+│   │   └── careerData.ts            # Sanitized system asset track source file
+│   ├── index.tsx                    # System orchestrator runtime root
+│   └── App.tsx                      # Component routing tree wrapper
+├── tests/
+│   ├── unit/                        # Vitest logic test matrices
+│   ├── e2e-web/                     # Playwright cross-browser validation layers
+│   ├── e2e-desktop/                 # Playwright testing scripts for Tauri environments
+│   └── e2e-mobile/                  # Playwright simulated touch interface tests
+
+```
+
+---
+
+## 3. CORE COMPONENT ROUTING TREE ARCHITECTURE (`src/App.tsx`)
+
+Implement a declarative state router utilizing primitive reactive bindings. A static header controls transitions between interactive gameplay simulations and a scannable standard CV modal.
 
 ```tsx
-import { Component, createSignal, Switch, Match, createContext } from 'solid-js';
+import { Component, createSignal, Switch, Match } from 'solid-js';
 import { GlobalStoreProvider } from './store/GlobalStore';
 import NavigationHeader from './components/NavigationHeader';
 import ModeSelector from './components/ModeSelector';
@@ -292,33 +336,33 @@ import InterviewSim from './components/InterviewSim';
 import DeepDiveRPG from './components/DeepDiveRPG';
 import ResumeModal from './components/ResumeModal';
 
-export const [activeScreen, setActiveScreen] = createSignal<'menu' | 'runner' | 'interview' | 'rpg' | 'resume'>('menu');
+export const [activeRoute, setActiveRoute] = createSignal<'portal' | 'runner' | 'novel' | 'rpg' | 'text-resume'>('portal');
 
 const App: Component = () => {
   return (
     <GlobalStoreProvider>
-      <div class="relative w-screen h-screen overflow-hidden bg-slate-950 text-slate-50 font-sans select-none">
-        <NavigationHeader currentScreen={activeScreen()} onNavigate={setActiveScreen} />
-        
-        <main class="w-full h-full pt-16">
+      <div class="relative w-screen h-screen overflow-hidden bg-slate-950 text-slate-50 font-sans select-none antialiased">
+        <NavigationHeader active={activeRoute()} onNavigate={setActiveRoute} />
+
+        <div class="w-full h-full pt-16">
           <Switch>
-            <Match when={activeScreen() === 'menu'}>
-              <ModeSelector onSelect={setActiveScreen} />
+            <Match when={activeRoute() === 'portal'}>
+              <ModeSelector onSelect={setActiveRoute} />
             </Match>
-            <Match when={activeScreen() === 'runner'}>
+            <Match when={activeRoute() === 'runner'}>
               <FastTrackRunner />
             </Match>
-            <Match when={activeScreen() === 'interview'}>
+            <Match when={activeRoute() === 'novel'}>
               <InterviewSim />
             </Match>
-            <Match when={activeScreen() === 'rpg'}>
+            <Match when={activeRoute() === 'rpg'}>
               <DeepDiveRPG />
             </Match>
-            <Match when={activeScreen() === 'resume'}>
-              <ResumeModal onClose={() => setActiveScreen('menu')} />
+            <Match when={activeRoute() === 'text-resume'}>
+              <ResumeModal onClose={() => setActiveRoute('portal')} />
             </Match>
           </Switch>
-        </main>
+        </div>
       </div>
     </GlobalStoreProvider>
   );
@@ -330,92 +374,100 @@ export default App;
 
 ---
 
-## 4. Subsystem Implementation Requirements
+## 4. PIXIJS V8 WEBGL/WEBGPU GRAPHICS ENGINES SPECIFICATION (`src/game/`)
 
-### 4.1 PixiJS Graphics Engine Bridge (`src/game/EngineCore.ts`)
+You must construct highly modular, framework-agnostic engine controllers that bridge PixiJS rendering mechanics with external SolidJS state updates.
 
-Implement an object-oriented class lifecycle managing Canvas bootstrapping, device-pixel normalization, and event subscription loop bindings.
+### 4.1 Base Engine Orchestrator (`src/game/EngineCore.ts`)
+
+Implement canvas initialization matching the performance limits of the hardware layer (WebGPU native with automated WebGL pipelines).
 
 ```typescript
 import { Application, Container } from 'pixi.js';
 
 export class EngineCore {
   public app!: Application;
-  public stageContainer!: Container;
-  private resizeObserver!: ResizeObserver;
+  public worldStage!: Container;
+  private resizeListener!: ResizeObserver;
 
-  async initialize(targetCanvas: HTMLCanvasElement, containerEl: HTMLElement): Promise<void> {
+  public async boot(canvasRef: HTMLCanvasElement, wrapperRef: HTMLElement): Promise<void> {
     this.app = new Application();
-    
-    // PixiJS v8 automatic configuration interface discovery
+
+    // Wire WebGPU configuration with automatic fallback steps
     await this.app.init({
-      view: targetCanvas,
-      resizeTo: containerEl,
-      resolution: window.devicePixelRatio || 1,
+      view: canvasRef,
+      resizeTo: wrapperRef,
+      resolution: Math.min(window.devicePixelRatio, 2),
       autoDensity: true,
-      backgroundColor: 0x020617, // Slate 950
+      backgroundColor: 0x020617, // Tailwind Slate-950
       antialias: true,
+      preference: 'webgpu'
     });
 
-    this.stageContainer = new Container();
-    this.app.stage.addChild(this.stageContainer);
-    
-    this.setupResizeHandler(containerEl);
+    this.worldStage = new Container();
+    this.app.stage.addChild(this.worldStage);
+
+    this.initResizeTracking(wrapperRef);
   }
 
-  private setupResizeHandler(containerEl: HTMLElement): void {
-    this.resizeObserver = new ResizeObserver(() => {
+  private initResizeTracking(wrapperRef: HTMLElement): void {
+    this.resizeListener = new ResizeObserver(() => {
       this.app.resize();
-      this.centerStage();
+      this.recalculateViewportBounds();
     });
-    this.resizeObserver.observe(containerEl);
+    this.resizeListener.observe(wrapperRef);
   }
 
-  private centerStage(): void {
-    // Implement uniform container mapping scale metrics here
+  private recalculateViewportBounds(): void {
+    if (!this.app) return;
+    // Execute matrix math to adjust drawing boundaries dynamically
   }
 
-  public destroy(): void {
-    this.resizeObserver.disconnect();
-    this.app.destroy(true, { children: true, texture: true });
+  public teardown(): void {
+    if (this.resizeListener) this.resizeListener.disconnect();
+    this.app.destroy(true, { children: true, texture: true, context: true });
   }
 }
 
 ```
 
-### 4.2 Gameplay Mechanics Specifications
+### 4.2 Asset & Rendering System (`src/game/AssetManager.ts` & ShaderSystem.ts)
 
-#### Mode 1: Fast Track (Hyper-Casual Endless Runner)
-
-* **Physics Loop:** Implement a simple vertical velocity logic engine ($y_{velocity} += gravity$).
-* **Input Bindings:** Map keyboard space, mouse button down, and screen taps to check ground collisions and set jumping impulses ($y_{velocity} = -jumpStrength$).
-* **Procedural Content Generation:** Stream interactive block arrays mapping to metrics stored inside `CAREER_DATA_MATRIX`.
-
-
-* **Collision Detection:** Apply Axis-Aligned Bounding Box (AABB) checks against the runner sprite bounds.
-* **UX Event:** Colliding with blocks pushes temporary notifications containing role information via SolidJS context directly to an HTML HUD layer.
-
-#### Mode 2: Interview Simulation (Visual Novel Dialogue System)
-
-* **State Machine:** Construct a directed acyclic graph (DAG) where nodes map directly to interview inquiries and values inside the career matrix.
-
-
-* **Presentation Layer:** Render high-contrast pixel avatars using PixiJS. Map branching option elements using accessible Tailwind HTML templates overlaid above the canvas.
-* **Interaction Model:** Clicking answers triggers simple motion scripts on the canvas elements, followed by a detailed metrics panel detailing your engineering results.
-
-
-
-#### Mode 3: Deep Dive (Top-Down 2D Interactive RPG)
-
-* **Map Geometry:** Configure a grid model mapping physical rooms to companies inside `CAREER_DATA_MATRIX`.
-
-
-* **Collision System:** Evaluate tile-grid intersection arrays to block character sprite movement past bounds.
-* **Interaction Zones:** Define proximity circles around terminals or consoles. Approaching a node triggers an alert box over the character sprite: `[Press E to access Project Records]`. Pressing it opens an extensive presentation modal.
+* **Procedural Geometric Generation:** If local image assets load slow or are missing, write rendering fallback paths that construct UI panels using vectors (`new Graphics().rect()`) to guarantee instantaneous loads.
+* **Post-Processing Shaders:** Inject custom fragment configurations into the root filter chain (`app.stage.filters`). The template file must declare a pipeline implementing a subtle chromatic aberration script paired with neon bloom processing layers.
 
 ---
 
-## 5. Automated E2E & Cross-Platform Testing Strategy
+## 5. RECRUITER-FRIENDLY GAMEPLAY ENGINE MECHANICS
+
+Implement the three layout modules to maximize access for recruiters running on tight schedules. Text information must display inside highly styled, clean DOM overlays built above the hardware canvas layer.
+
+### 5.1 Mode 1: The Fast Track (Casual Endless Runner)
+
+* **Aesthetics:** High-speed horizontal 2D layout running at 60fps. The background updates smooth parallax panels representing your timeline blocks.
+* **Controls:** Map mouse button triggers, keyboard space presses, and mobile screen taps to trigger jumping logic ($y_{velocity} = -jumpImpulse$).
+* **Game Rules:** The character moves continuously. Floating blocks appear along the timeline track representing concrete tech choices (TypeScript, Go, React).
+* **Data Layout:** Collecting a block pops up floating text particles (+1 XP). As the player passes landmarks representing parent companies, the game uses signals to slide a clean text panel into the screen showing role descriptions, completely avoiding loose popups.
+
+### 5.2 Mode 2: Interview Simulation (Dialogue Engine Variant)
+
+* **Aesthetics:** High-contrast retro terminal display mapping interaction components through clear conversation patterns.
+* **Controls:** Simple screen clicks and finger taps on clean button interfaces.
+* **Game Rules:** A virtual recruiter node presents conversational choices (`"Review current fintech projects"`, `"Inspect backend performance engineering records"`).
+* **Data Layout:** Clicking options fires a neat laser effect across the canvas layer, instantly updating the DOM panel view with real project achievements, technical tools, and metrics (`35% latency reduction`, `10k daily active users`).
+
+### 5.3 Mode 3: Deep Dive (Top-Down Isometric Office RPG)
+
+* **Aesthetics:** Top-down 2.5D grid workspace. The map splits into different rooms categorized by calendar years.
+* **Controls:** Traditional keyboard inputs (WASD/Arrows), click-to-path navigation lines, or virtual touch joysticks on mobile layouts.
+* **Game Rules:** The player traverses the room network. Proximity circles protect active mainframe consoles and database cluster objects. Approaching a node fires an accessible HUD tip indicator: `[Press E or Tap to Decrypt System Logs]`.
+* **Data Layout:** Engaging with nodes displays comprehensive overlay modals detailing data parsing workflows, cloud infrastructures, and leading system integrations.
+
+---
+
+## 6. END-TO-END MULTI-ENVIRONMENT PLATFORM TESTING SPECIFICATION
+
+To ensure flawless stability across Web browsers, Tauri desktop containers, and Capacitor mobile wrappers, implement this robust end-to-end multi-platform verification matrix.
 
 ```text
        ┌────────────────────────────────────────────────────────┐
@@ -428,99 +480,101 @@ export class EngineCore {
 ┌─────────────────────────────────┐               ┌─────────────────────────────────┐
 │     TAURI DESKTOP TESTING       │               │     CAPACITOR MOBILE TESTING    │
 │ - Launches native desktop app   │               │ - Launches Android/iOS emulator │
-│ - injects Playwright contexts   │               │ - Injects mobile webview drivers│
+│ - Injects Playwright contexts   │               │ - Injects mobile webview drivers│
 │ - Asserts system file paths     │               │ - Validates touch event inputs  │
 └─────────────────────────────────┘               └─────────────────────────────────┘
 
 ```
 
-### 5.1 Comprehensive Web E2E Suite (`tests/e2e-web/portfolio.spec.ts`)
+### 6.1 Web Browser Automated Integration Suites (`tests/e2e-web/portfolio.spec.ts`)
+
+Configure Playwright to validate core user entry pathways, canvas viewport allocations, and clean navigation changes.
 
 ```typescript
 import { test, expect } from '@playwright/test';
 
-test.describe('Interactive Portfolio E2E Web Core Verification Suite', () => {
+test.describe('Portfolio Core Web Verification Engine', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('http://localhost:5173');
   });
 
-  test('Application must render main menu and support screen navigation', async ({ page }) => {
+  test('Root screen should instantiate and handle layout fallbacks properly', async ({ page }) => {
+    // Assert primary entry points
     await expect(page.locator('text=Select Experience Mode')).toBeVisible();
-    
-    // Verify fallbacks for quick parsing
-    const resumeBtn = page.locator('button:has-text("Plain Text CV")');
-    await expect(resumeBtn).toBeVisible();
-    await resumeBtn.click();
-    
-    await expect(page.locator('text=Senior Fullstack Engineer')).toBeVisible();
+
+    // Activate fallback plaintext modal layer
+    const resumeTrigger = page.locator('button:has-text("Plain Text CV")');
+    await expect(resumeTrigger).toBeVisible();
+    await resumeTrigger.click();
+
+    // Assert data ingestion accuracy
+    await expect(page.locator('text=Senior Fullstack Architect')).toBeVisible();
     await page.locator('button:has-text("Close")').click();
   });
 
-  test('Mode 1 Endless Runner can handle jump events and report metrics', async ({ page }) => {
+  test('Mode 1 Casual Runner should handle continuous inputs and process signal milestones', async ({ page }) => {
     await page.click('button:has-text("Fast Track")');
-    const gameCanvas = page.locator('canvas');
-    await expect(gameCanvas).toBeVisible();
+    const drawingCanvas = page.locator('canvas');
+    await expect(drawingCanvas).toBeVisible();
 
-    // Emulate interaction inputs
-    await gameCanvas.click();
+    // Emulate sequential layout interactions
+    await drawingCanvas.click();
     await page.keyboard.press('Space');
 
-    // Confirm core game mechanics don't throw runtime exceptions
-    const hudScore = page.locator('#hud-xp-display');
-    await expect(hudScore).toBeDefined();
-  });
-
-  test('Mode 2 Dialogue Interface resolves question pathways', async ({ page }) => {
-    await page.click('button:has-text("Interview Simulation")');
-    await expect(page.locator('text=AI Recruiter')).toBeVisible();
-    
-    const choiceNode = page.locator('.dialogue-choice-btn').first();
-    await expect(choiceNode).toBeVisible();
-    await choiceNode.click();
-    
-    // Ensure data details render to the screen
-    await expect(page.locator('.metric-card-item')).toBeVisible();
+    // Confirm core component score engines match signal states
+    const runningHUD = page.locator('#hud-metric-panel');
+    await expect(runningHUD).toBeDefined();
   });
 });
 
 ```
 
-### 5.2 Desktop App Testing Bridge (`tests/e2e-desktop/tauri.spec.ts`)
+### 6.2 Native Desktop Testing Pipeline (`tests/e2e-desktop/tauri.spec.ts`)
 
-Utilize Playwright to test the compiled desktop bundle by connecting direct to the Core webview layer via custom ports.
+To automate native desktop apps via Playwright, bypass the native platform wrapper window bounds by instructing the application to start a debug server port during testing. This exposes the native system inner webview instance directly to the browser test context.
 
 ```typescript
-import { _electron as electron, test, expect } from '@playwright/test';
-import { spawn } from 'child_process';
+import { test, expect } from '@playwright/test';
+import { spawn, ChildProcess } from 'child_process';
 import path from 'path';
 
-test('Tauri Desktop Native Application Engine Sanity Boot Audit', async () => {
-  // Start local app server instance
-  const tauriProcess = spawn('cargo', ['tauri', 'dev', '--config', '{"tauri":{"bundle":{"identifier":"com.portfolio.test"}}}'], {
-    stdio: 'inherit',
-    shell: true,
+let tauriAppProcess: ChildProcess;
+
+test.describe('Tauri Native Desktop Webview Automation Suite', () => {
+  test.beforeAll(async () => {
+    // Spin up local Tauri development server bound to internal container targets
+    tauriAppProcess = spawn('cargo', ['tauri', 'dev', '--config', '{"tauri":{"bundle":{"identifier":"com.agent.test"}}}'], {
+      stdio: 'inherit',
+      shell: true
+    });
+
+    // Provide safe time window for Rust compilation loops and Webview container boots
+    await new Promise((resolve) => setTimeout(resolve, 15000));
   });
 
-  // Delay for internal system compilation loops to map out view ports
-  await new Promise((resolve) => setTimeout(resolve, 12000));
-  
-  // Connect external test context directly to port instances
-  const browserContext = await test.createWebDriverContext({
-    browserName: 'chromium',
-    connectTo: 'http://localhost:1420' 
+  test.afterAll(() => {
+    if (tauriAppProcess) tauriAppProcess.kill();
   });
 
-  const appPage = await browserContext.newPage();
-  await expect(appPage.locator('canvas')).toBeVisible();
-  
-  tauriProcess.kill();
+  test('Desktop native webview container must mount canvas application correctly', async ({ playwright }) => {
+    // Bind testing engine straight to the custom Tauri internal webview debug endpoint
+    const appBrowser = await playwright.chromium.connectOverCDP('http://localhost:1420');
+    const appDefaultContext = appBrowser.contexts()[0];
+    const desktopPage = appDefaultContext.pages()[0];
+
+    // Assert system canvas features are present within the application desktop surface
+    const structuralCanvas = desktopPage.locator('canvas');
+    await expect(structuralCanvas).toBeVisible();
+
+    await appBrowser.close();
+  });
 });
 
 ```
 
-### 5.3 Mobile App Emulation Bridge (`tests/e2e-mobile/capacitor.spec.ts`)
+### 6.3 Native Mobile Emulation Viewport Test Loop (`tests/e2e-mobile/capacitor.spec.ts`)
 
-Validate responsive views and touch interactions by setting up simulated mobile profiles inside the testing pipeline.
+To evaluate touch interactions, gesture recognition, and responsive mobile layouts, configure a high-density viewport emulation profile inside the testing workflow.
 
 ```typescript
 import { test, expect, devices } from '@playwright/test';
@@ -531,33 +585,38 @@ test.use({
   isMobile: true
 });
 
-test('Capacitor Mobile Emulation Viewport Test Loop', async ({ page }) => {
-  await page.goto('http://localhost:5173');
-  
-  // Verify visibility across small mobile displays
-  const mobileMenuBtn = page.locator('#mobile-navigation-toggle');
-  if (await mobileMenuBtn.isVisible()) {
-    await mobileMenuBtn.click();
-  }
-  
-  // Confirm canvas displays properly under touch parameters
-  await page.click('button:has-text("Fast Track")');
-  await page.touchscreen.tap(200, 300);
-  
-  await expect(page.locator('canvas')).toBeVisible();
+test.describe('Capacitor Mobile Touch Interaction Loop Framework', () => {
+  test('Mobile layout must handle touch events and adapt viewports properly', async ({ page }) => {
+    await page.goto('http://localhost:5173');
+
+    // Check if mobile navigation triggers show up on small screens
+    const responsiveMenu = page.locator('#mobile-navigation-toggle');
+    if (await responsiveMenu.isVisible()) {
+      await responsiveMenu.click();
+    }
+
+    // Route to Casual Runner view and emulate real screen touch gestures
+    await page.click('button:has-text("Fast Track")');
+    await page.touchscreen.tap(150, 400); // Trigger jump trajectory calculation
+
+    // Confirm layout does not overflow or stretch rendering targets uncomfortably
+    const portfolioCanvas = page.locator('canvas');
+    const frameBounds = await portfolioCanvas.boundingBox();
+    expect(frameBounds?.width).toBeLessThanOrEqual(430); // Max safe device window bounds
+  });
 });
 
 ```
 
 ---
 
-## 6. Execution Script Configuration (`package.json`)
+## 7. EXECUTABLE ENVIRONMENT MATRIX BUILD SCRIPTS (`package.json`)
 
 Configure your environment settings to run individual platform builds and verification flows cleanly.
 
 ```json
 {
-  "name": "interactive-game-portfolio",
+  "name": "interactive-multi-mode-portfolio",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -566,18 +625,20 @@ Configure your environment settings to run individual platform builds and verifi
     "build:web": "vite build",
     "preview": "vite preview",
     "test:unit": "vitest run",
-    "test:e2e": "playwright test tests/e2e-web",
+    "test:e2e-web": "playwright test tests/e2e-web",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "test:desktop": "playwright test tests/e2e-desktop",
-    "android:sync": "vite build && cap sync android",
-    "android:open": "cap open android",
-    "test:mobile": "playwright test tests/e2e-mobile"
+    "test:e2e-desktop": "playwright test tests/e2e-desktop",
+    "mobile:android-sync": "vite build && cap sync android",
+    "mobile:android-open": "cap open android",
+    "test:e2e-mobile": "playwright test tests/e2e-mobile"
   },
   "dependencies": {
     "@capacitor/core": "^6.0.0",
-    "pixi.js": "^8.0.0",
-    "solid-js": "^1.8.0"
+    "@capacitor/ios": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "pixi.js": "^8.1.0",
+    "solid-js": "^1.8.18"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.0.0",
@@ -596,11 +657,11 @@ Configure your environment settings to run individual platform builds and verifi
 
 ---
 
-## 7. Operational Checklist for AI Agent Implementation
+## 8. AGENT SYSTEM RUNTIME EXECUTION SEQUENCE
 
-1. **Dependency Setup:** Run installation loops matching dependencies listed in your configuration scripts.
-2. **Environment Audit:** Ensure Vite compiles standard static outputs without generating runtime exceptions.
-3. **Data Isolation:** Audit compile logs to ensure zero client-sensitive identifiers escape the boundaries of your configuration source objects (`careerData.ts`).
+You are required to follow this precise development checklist during code generation loops:
 
-
-4. **Test Run:** Execute the test commands to confirm code coverage across the web app before generating your production cross-platform builds.
+1. **Ingest Data Pipeline:** Inject the core data structure (`careerData.ts`) without modifications or dropping data attributes.
+2. **Mount Render Pipeline:** Initialize your central canvas systems via `EngineCore.ts`. Add automatic fallback mechanisms to guarantee stable visual renders if WebGPU hooks are missing.
+3. **Deploy Modals & DOM Elements:** Connect SolidJS reactive layers to build interface panels directly above active rendering canvas configurations.
+4. **Execute Testing Pipelines:** Run unit checks followed by the automated Playwright web, desktop, and mobile test workflows to guarantee complete product validation before deployment.

@@ -2,38 +2,42 @@ import { Application, Container } from 'pixi.js';
 
 export class EngineCore {
   public app!: Application;
-  public stageContainer!: Container;
-  private resizeObserver!: ResizeObserver;
+  public worldStage!: Container;
+  private resizeListener!: ResizeObserver;
 
-  async initialize(targetCanvas: HTMLCanvasElement, containerEl: HTMLElement): Promise<void> {
+  public async boot(canvasRef: HTMLCanvasElement, wrapperRef: HTMLElement): Promise<void> {
     this.app = new Application();
+
     await this.app.init({
-      view: targetCanvas,
-      resizeTo: containerEl,
-      resolution: window.devicePixelRatio || 1,
+      view: canvasRef,
+      resizeTo: wrapperRef,
+      resolution: Math.min(window.devicePixelRatio, 2),
       autoDensity: true,
-      backgroundColor: 0x020617,
+      background: 0x020617,
       antialias: true,
+      preference: 'webgl',
     });
-    this.stageContainer = new Container();
-    this.app.stage.addChild(this.stageContainer);
-    this.setupResizeHandler(containerEl);
+
+    this.worldStage = new Container();
+    this.app.stage.addChild(this.worldStage);
+
+    this.initResizeTracking(wrapperRef);
   }
 
-  private setupResizeHandler(containerEl: HTMLElement): void {
-    this.resizeObserver = new ResizeObserver(() => {
+  private initResizeTracking(wrapperRef: HTMLElement): void {
+    this.resizeListener = new ResizeObserver(() => {
       this.app.resize();
-      this.centerStage();
+      this.recalculateViewportBounds();
     });
-    this.resizeObserver.observe(containerEl);
+    this.resizeListener.observe(wrapperRef);
   }
 
-  private centerStage(): void {
-    // Implement uniform container mapping scale metrics here
+  private recalculateViewportBounds(): void {
+    if (!this.app) return;
   }
 
-  public destroy(): void {
-    this.resizeObserver.disconnect();
-    this.app.destroy(true, { children: true, texture: true });
+  public teardown(): void {
+    if (this.resizeListener) this.resizeListener.disconnect();
+    this.app.destroy(true, { children: true, texture: true, context: true });
   }
 }

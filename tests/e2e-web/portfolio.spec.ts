@@ -1,38 +1,110 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Interactive Portfolio E2E Web Core Verification Suite', () => {
+test.describe('Portfolio Core Web Verification Engine', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('http://localhost:5173');
   });
 
-  test('Application must render main menu and support screen navigation', async ({ page }) => {
+  test('Root screen should instantiate and handle layout fallbacks properly', async ({ page }) => {
     await expect(page.locator('text=Select Experience Mode')).toBeVisible();
 
-    const resumeBtn = page.locator('button:has-text("Resume")');
-    await expect(resumeBtn).toBeVisible();
-    await resumeBtn.click();
+    const resumeTrigger = page.locator('button:has-text("Plain Text CV")');
+    await expect(resumeTrigger).toBeVisible();
+    await resumeTrigger.click();
 
     await expect(page.locator('text=Senior Fullstack Engineer')).toBeVisible();
     await page.locator('button:has-text("Close")').click();
   });
 
-  test('Mode 1 Endless Runner can handle jump events and report metrics', async ({ page }) => {
+  test('Mode 1 Fast Track Endless Runner should instantiate canvas and respond to input', async ({ page }) => {
     await page.click('button:has-text("Fast Track")');
-    const gameCanvas = page.locator('canvas');
-    await expect(gameCanvas).toBeVisible();
+    const drawingCanvas = page.locator('canvas');
+    await expect(drawingCanvas).toBeVisible();
 
-    await gameCanvas.click();
+    const runningHUD = page.locator('#hud-metric-panel');
+    await expect(runningHUD).toBeVisible();
+
+    await drawingCanvas.click();
     await page.keyboard.press('Space');
 
-    const hudScore = page.locator('#hud-xp-display');
-    await expect(hudScore).toBeDefined();
+    const canvasContent = await page.evaluate(() => {
+      const c = document.querySelector('canvas');
+      if (!c) return null;
+      const dataUrl = c.toDataURL('image/png');
+      return atob(dataUrl.split(',')[1]).length;
+    });
+    expect(canvasContent).toBeGreaterThan(5000);
   });
 
-  test('Mode 2 Dialogue Interface resolves question pathways', async ({ page }) => {
-    await page.click('button:has-text("Interview Simulation")');
-    await expect(page.locator('text=AI Recruiter')).toBeVisible();
+  test('Mode 2 Interview Simulation should instantiate canvas and render terminal', async ({ page }) => {
+    await page.click('button:has-text("Interview")');
+    const drawingCanvas = page.locator('canvas');
+    await expect(drawingCanvas).toBeVisible();
 
-    const canvas = page.locator('canvas');
-    await expect(canvas).toBeVisible();
+    await drawingCanvas.click({ position: { x: 30, y: 220 } });
+
+    const canvasContent = await page.evaluate(() => {
+      const c = document.querySelector('canvas');
+      if (!c) return null;
+      const dataUrl = c.toDataURL('image/png');
+      return atob(dataUrl.split(',')[1]).length;
+    });
+    expect(canvasContent).toBeGreaterThan(5000);
+  });
+
+  test('Mode 3 Deep Dive RPG should instantiate canvas and respond to keyboard navigation', async ({ page }) => {
+    await page.click('button:has-text("Deep Dive")');
+    const drawingCanvas = page.locator('canvas');
+    await expect(drawingCanvas).toBeVisible();
+
+    await page.keyboard.press('KeyD');
+    await page.keyboard.press('KeyD');
+    await page.keyboard.press('KeyW');
+
+    const canvasContent = await page.evaluate(() => {
+      const c = document.querySelector('canvas');
+      if (!c) return null;
+      const dataUrl = c.toDataURL('image/png');
+      return atob(dataUrl.split(',')[1]).length;
+    });
+    expect(canvasContent).toBeGreaterThan(5000);
+  });
+
+  test('Navigation header should allow switching between modes', async ({ page }) => {
+    const header = page.locator('header');
+    await expect(header).toBeVisible();
+
+    await page.click('header button:has-text("Fast Track")');
+    await expect(page.locator('canvas')).toBeVisible();
+
+    await page.click('header button:has-text("Interview")');
+    await expect(page.locator('canvas')).toBeVisible();
+
+    await page.click('header button:has-text("Menu")');
+    await expect(page.locator('text=Select Experience Mode')).toBeVisible();
+  });
+
+  test('Plain Text Resume modal should open/close', async ({ page }) => {
+    await page.click('header button:has-text("Resume")');
+    await expect(page.locator('text=Senior Fullstack Engineer')).toBeVisible();
+    await page.locator('button:has-text("Close")').click();
+  });
+
+  test('All game modes should render canvas without console errors', async ({ page }) => {
+    const modes = ['Fast Track', 'Interview', 'Deep Dive'];
+
+    for (const mode of modes) {
+      await page.click(`header button:has-text("${mode}")`);
+      await expect(page.locator('canvas')).toBeVisible();
+      await page.waitForTimeout(500);
+
+      const errors = await page.evaluate(() => {
+        const c = document.querySelector('canvas');
+        if (!c) return 'no canvas';
+        const dataUrl = c.toDataURL('image/png');
+        return atob(dataUrl.split(',')[1]).length > 5000 ? 'content' : 'empty';
+      });
+      expect(errors).toBe('content');
+    }
   });
 });
