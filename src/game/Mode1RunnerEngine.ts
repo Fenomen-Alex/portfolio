@@ -208,18 +208,27 @@ export class Mode1RunnerEngine {
   }
 
   private spawnObstacle(x: number): void {
-    const obstacleWidth = 16 + Math.random() * 10;
-    const obstacleHeight = 14 + Math.random() * 8;
-    const g = new Graphics();
-    g.rect(0, 0, obstacleWidth, obstacleHeight);
-    g.fill({ color: 0x475569 });
-    g.stroke({ width: 1, color: 0x64748b });
-    g.x = x;
-    g.y = this.groundY - obstacleHeight;
-    this.engine.worldStage.addChild(g);
+    const tex = EngineCore.getTexture('/images/obstacle_sprite.png');
+    
+    const targetHeight = 35 + Math.random() * 10;
+    const scale = targetHeight / tex.height;
+    const obstacleWidth = tex.width * scale;
+    const obstacleHeight = targetHeight;
+    
+    const sprite = new Sprite(tex);
+    sprite.width = obstacleWidth;
+    sprite.height = obstacleHeight;
+    sprite.x = x;
+    sprite.y = this.groundY - obstacleHeight;
+    
+    this.engine.worldStage.addChild(sprite);
+    
     this.terrainObstacles.push({
-      graphics: g, x, y: this.groundY - obstacleHeight,
-      width: obstacleWidth, height: obstacleHeight,
+      graphics: sprite as unknown as Graphics,
+      x, 
+      y: this.groundY - obstacleHeight,
+      width: obstacleWidth, 
+      height: obstacleHeight,
     });
   }
 

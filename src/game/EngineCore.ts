@@ -12,12 +12,10 @@ export class EngineCore {
 
   static async preloadImages(): Promise<void> {
     const urls = [
-      assetUrl('images/office-interior.jpg'),
-      assetUrl('images/art-gallery.jpg'),
-      assetUrl('images/office-brick-wall.jpg'),
-      assetUrl('images/museum-interior.jpg'),
       assetUrl('images/sprites.png'),
       assetUrl('images/background.png'),
+      assetUrl('images/obstacle_sprite.png'),
+      assetUrl('images/developer_office.jpg'),
     ];
     for (const url of urls) {
       const texture = await Assets.load(url);

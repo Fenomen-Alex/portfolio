@@ -56,226 +56,36 @@ export class AssetManager {
     return tex;
   }
 
-  // sprites.png row height
-  static SPRITE_ROW_H = Math.floor(1024 / 4);
-
-  static getSpriteRow0Walk(index: 0 | 1 | 2 | 3): Texture {
-    const idleW = Math.floor(1024 * 0.33);
-    const walkW = Math.floor((1024 - idleW) / 4);
-    return AssetManager.getSubTexture('/images/sprites.png', idleW + index * walkW, 80, walkW, AssetManager.SPRITE_ROW_H);
-  }
   static getBackgroundTexture(): Texture {
     return EngineCore.getTexture('/images/background.png');
   }
 
-  createAnimatedPlayer(): AnimatedSprite {
-    const walkTex0 = AssetManager.getSpriteRow0Walk(0);
-    const walkTex1 = AssetManager.getSpriteRow0Walk(1);
-    const walkTex2 = AssetManager.getSpriteRow0Walk(2);
+  static getSpriteFrames(): Texture[] {
+    const framesData = [
+      { x: 11, y: 122, w: 335, h: 524 },
+      { x: 366, y: 122, w: 335, h: 524 },
+      { x: 701, y: 122, w: 335, h: 524 },
+      { x: 1056, y: 122, w: 335, h: 524 }
+    ];
 
+    return framesData.map(f => {
+      return AssetManager.getSubTexture('/images/sprites.png', f.x, f.y, f.w, f.h);
+    });
+  }
+
+  createAnimatedPlayer(): AnimatedSprite {
     const anim = new AnimatedSprite({
-      textures: [walkTex0, walkTex1, walkTex2],
+      textures: AssetManager.getSpriteFrames(),
       autoUpdate: true,
     });
     anim.anchor.set(0.5, 1);
     anim.animationSpeed = 0.12;
-    anim.scale.set(0.25);
+    
+    const targetH = 75;
+    anim.scale.set(targetH / 524); 
+    
     anim.play();
     return anim;
-  }
-
-  createDeveloperAvatarCloseUp(size: number = 200): Container {
-    const container = new Container();
-    const s = size / 200;
-
-    const shadow = new Graphics();
-    shadow.ellipse(0, 60 * s, 50 * s, 6 * s);
-    shadow.fill({ color: 0x000000, alpha: 0.25 });
-    container.addChild(shadow);
-
-    const jacketL = new Graphics();
-    jacketL.moveTo(-32 * s, 8 * s);
-    jacketL.lineTo(-28 * s, -4 * s);
-    jacketL.lineTo(-16 * s, -8 * s);
-    jacketL.lineTo(-16 * s, 52 * s);
-    jacketL.lineTo(-32 * s, 52 * s);
-    jacketL.closePath();
-    jacketL.fill({ color: 0x1e3a5f });
-    container.addChild(jacketL);
-
-    const jacketR = new Graphics();
-    jacketR.moveTo(32 * s, 8 * s);
-    jacketR.lineTo(28 * s, -4 * s);
-    jacketR.lineTo(16 * s, -8 * s);
-    jacketR.lineTo(16 * s, 52 * s);
-    jacketR.lineTo(32 * s, 52 * s);
-    jacketR.closePath();
-    jacketR.fill({ color: 0x1e3a5f });
-    container.addChild(jacketR);
-
-    const shirt = new Graphics();
-    shirt.roundRect(-16 * s, -6 * s, 32 * s, 48 * s, 4 * s);
-    shirt.fill({ color: 0xf1f5f9 });
-    container.addChild(shirt);
-
-    const collarL = new Graphics();
-    collarL.moveTo(-2 * s, -6 * s);
-    collarL.lineTo(-10 * s, 2 * s);
-    collarL.lineTo(-2 * s, 3 * s);
-    collarL.closePath();
-    collarL.fill({ color: 0xffffff });
-    container.addChild(collarL);
-
-    const collarR = new Graphics();
-    collarR.moveTo(2 * s, -6 * s);
-    collarR.lineTo(10 * s, 2 * s);
-    collarR.lineTo(2 * s, 3 * s);
-    collarR.closePath();
-    collarR.fill({ color: 0xffffff });
-    container.addChild(collarR);
-
-    const tie = new Graphics();
-    tie.moveTo(-2 * s, 2 * s);
-    tie.lineTo(2 * s, 2 * s);
-    tie.lineTo(3 * s, 22 * s);
-    tie.lineTo(0, 26 * s);
-    tie.lineTo(-3 * s, 22 * s);
-    tie.closePath();
-    tie.fill({ color: 0x1e40af });
-    container.addChild(tie);
-
-    const tieStripe = new Graphics();
-    tieStripe.rect(-1 * s, 8 * s, 2 * s, 14 * s);
-    tieStripe.fill({ color: 0x3b82f6, alpha: 0.3 });
-    container.addChild(tieStripe);
-
-    const neck = new Graphics();
-    neck.ellipse(0, -8 * s, 12 * s, 10 * s);
-    neck.fill({ color: 0xf5d6c6 });
-    container.addChild(neck);
-
-    const head = new Graphics();
-    head.ellipse(0, -34 * s, 24 * s, 28 * s);
-    head.fill({ color: 0xf5d6c6 });
-    container.addChild(head);
-
-    const cheekL = new Graphics();
-    cheekL.ellipse(-16 * s, -28 * s, 7 * s, 5 * s);
-    cheekL.fill({ color: 0xf0c8b8, alpha: 0.4 });
-    container.addChild(cheekL);
-
-    const cheekR = new Graphics();
-    cheekR.ellipse(16 * s, -28 * s, 7 * s, 5 * s);
-    cheekR.fill({ color: 0xf0c8b8, alpha: 0.4 });
-    container.addChild(cheekR);
-
-    const hairTop = new Graphics();
-    hairTop.ellipse(0, -56 * s, 16 * s, 8 * s);
-    hairTop.fill({ color: 0x0f172a });
-    container.addChild(hairTop);
-
-    const glassesFrame = new Graphics();
-    glassesFrame.roundRect(-18 * s, -40 * s, 16 * s, 10 * s, 3 * s);
-    glassesFrame.stroke({ width: 2 * s, color: 0x475569 });
-    glassesFrame.roundRect(2 * s, -40 * s, 16 * s, 10 * s, 3 * s);
-    glassesFrame.stroke({ width: 2 * s, color: 0x475569 });
-    container.addChild(glassesFrame);
-
-    const glassesLensL = new Graphics();
-    glassesLensL.roundRect(-16 * s, -38 * s, 12 * s, 6 * s, 2 * s);
-    glassesLensL.fill({ color: 0x94a3b8, alpha: 0.08 });
-    container.addChild(glassesLensL);
-
-    const glassesLensR = new Graphics();
-    glassesLensR.roundRect(4 * s, -38 * s, 12 * s, 6 * s, 2 * s);
-    glassesLensR.fill({ color: 0x94a3b8, alpha: 0.08 });
-    container.addChild(glassesLensR);
-
-    const bridge = new Graphics();
-    bridge.rect(-3 * s, -37 * s, 6 * s, 3 * s);
-    bridge.fill({ color: 0x475569 });
-    container.addChild(bridge);
-
-    const leftEye = new Graphics();
-    leftEye.ellipse(-10 * s, -36 * s, 3.5 * s, 4 * s);
-    leftEye.fill({ color: 0x1e293b });
-    container.addChild(leftEye);
-
-    const rightEye = new Graphics();
-    rightEye.ellipse(10 * s, -36 * s, 3.5 * s, 4 * s);
-    rightEye.fill({ color: 0x1e293b });
-    container.addChild(rightEye);
-
-    const irisL = new Graphics();
-    irisL.circle(-10 * s, -36 * s, 2 * s);
-    irisL.fill({ color: 0x3b82f6, alpha: 0.5 });
-    container.addChild(irisL);
-
-    const irisR = new Graphics();
-    irisR.circle(10 * s, -36 * s, 2 * s);
-    irisR.fill({ color: 0x3b82f6, alpha: 0.5 });
-    container.addChild(irisR);
-
-    const eyeShineL = new Graphics();
-    eyeShineL.circle(-9 * s, -37 * s, 1.2 * s);
-    eyeShineL.fill({ color: 0xffffff, alpha: 0.8 });
-    container.addChild(eyeShineL);
-
-    const eyeShineR = new Graphics();
-    eyeShineR.circle(11 * s, -37 * s, 1.2 * s);
-    eyeShineR.fill({ color: 0xffffff, alpha: 0.8 });
-    container.addChild(eyeShineR);
-
-    const eyebrowL = new Graphics();
-    eyebrowL.ellipse(-10 * s, -41 * s, 5 * s, 1.5 * s);
-    eyebrowL.fill({ color: 0x0f172a, alpha: 0.6 });
-    const eyebrowR = new Graphics();
-    eyebrowR.ellipse(10 * s, -41 * s, 5 * s, 1.5 * s);
-    eyebrowR.fill({ color: 0x0f172a, alpha: 0.6 });
-    container.addChild(eyebrowL);
-    container.addChild(eyebrowR);
-
-    const nose = new Graphics();
-    nose.ellipse(0, -30 * s, 2 * s, 3 * s);
-    nose.fill({ color: 0xe8b8a0, alpha: 0.5 });
-    container.addChild(nose);
-
-    const beardMain = new Graphics();
-    beardMain.ellipse(0, -14 * s, 16 * s, 12 * s);
-    beardMain.fill({ color: 0x0f172a });
-    container.addChild(beardMain);
-
-    const beardLower = new Graphics();
-    beardLower.ellipse(0, -6 * s, 10 * s, 6 * s);
-    beardLower.fill({ color: 0x0f172a });
-    container.addChild(beardLower);
-
-    const beardHighlight = new Graphics();
-    beardHighlight.ellipse(0, -12 * s, 10 * s, 7 * s);
-    beardHighlight.fill({ color: 0x334155, alpha: 0.15 });
-    container.addChild(beardHighlight);
-
-    const mouth = new Graphics();
-    mouth.ellipse(0, -24 * s, 6 * s, 3 * s);
-    mouth.fill({ color: 0xc97a6a, alpha: 0.4 });
-    container.addChild(mouth);
-
-    const smile = new Graphics();
-    smile.arc(0, -24 * s, 5 * s, 0.15, Math.PI - 0.15);
-    smile.stroke({ width: 1.5 * s, color: 0xa06050, alpha: 0.35 });
-    container.addChild(smile);
-
-    const earL = new Graphics();
-    earL.ellipse(-24 * s, -32 * s, 4 * s, 6 * s);
-    earL.fill({ color: 0xf0c8b8 });
-    container.addChild(earL);
-
-    const earR = new Graphics();
-    earR.ellipse(24 * s, -32 * s, 4 * s, 6 * s);
-    earR.fill({ color: 0xf0c8b8 });
-    container.addChild(earR);
-
-    return container;
   }
 
   createSpeechBubble(text: string, maxWidth: number = 350): Container {
@@ -394,20 +204,6 @@ export class AssetManager {
     container.on('removed', cleanup);
 
     return container;
-  }
-
-  createAvatarIdleAnimation(avatar: Container, ticker: Ticker, amplitude: number = 1.5, speed: number = 1.5): () => void {
-    let time = 0;
-    const baseY = avatar.y;
-
-    const update = () => {
-      time += ticker.deltaMS / 1000;
-      avatar.y = baseY + Math.sin(time * speed) * amplitude;
-      avatar.rotation = Math.sin(time * speed * 0.8) * 0.03;
-    };
-
-    ticker.add(update);
-    return () => ticker.remove(update);
   }
 
   createCompanyBuilding(companyName: string, color: number, width: number, height: number): Container {

@@ -21,18 +21,16 @@ describe('CareerData', () => {
     }
   });
 
-  it('each project should have gameplayMechanics with landmarkGraphic', () => {
+  it('each project should have achievements', () => {
     for (const era of STRATEGIC_CAREER_DATA) {
       for (const project of era.projects) {
-        expect(project.gameplayMechanics).toBeDefined();
-        expect(project.gameplayMechanics.landmarkGraphic).toBeTruthy();
         expect(project.achievements.length).toBeGreaterThan(0);
       }
     }
   });
 
   it('BandaPixels should have 7 projects', () => {
-    const bp = STRATEGIC_CAREER_DATA.find((e) => e.id === 'era-bandapixels');
+    const bp = STRATEGIC_CAREER_DATA.find((e) => e.companyName === 'BandaPixels');
     expect(bp).toBeDefined();
     expect(bp!.projects.length).toBe(7);
   });

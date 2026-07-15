@@ -43,37 +43,38 @@ const FastTrackRunner: Component = () => {
 
   return (
     <div class="relative w-full h-full">
-      <HUDOverlay xp={hudXp()} title="Fast Track">
-        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/80 px-4 py-2 rounded text-xs font-mono text-slate-400 pointer-events-auto">
-          SPACE / Tap to jump
+      <HUDOverlay xp={hudXp()} title="Cyber Track // Runner">
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 bg-black/40 backdrop-blur-md border border-slate-700/50 px-6 py-2 rounded-full text-xs font-mono text-slate-300 tracking-widest pointer-events-auto uppercase shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+          [ SPACE ] or [ TAP ] to jump
         </div>
 
         <Show when={milestone()}>
           {(m) => (
-            <div class="absolute top-16 left-4 bg-slate-900/90 border border-cyan-700 rounded-lg p-4 max-w-sm w-[min(24rem,calc(100vw-2rem))] pointer-events-auto">
-              <div class="font-bold text-cyan-400 font-mono text-sm">{m().era.companyName}</div>
-              <div class="text-xs text-slate-300 font-mono mt-1">{m().era.roleTitle}</div>
-              <div class="text-xs text-slate-400 font-mono mt-1">{m().era.timeframe}</div>
-              <div class="text-xs text-slate-400 font-mono mt-2">{m().project.achievements[0]}</div>
+            <div class="absolute top-20 left-4 bg-slate-900/60 backdrop-blur-xl border border-cyan-500/40 rounded-xl p-5 max-w-sm w-[min(24rem,calc(100vw-2rem))] pointer-events-auto shadow-[0_4px_30px_rgba(34,211,238,0.15)]">
+              <div class="font-bold text-cyan-300 font-mono text-sm tracking-wide mb-1 drop-shadow-[0_0_5px_rgba(34,211,238,0.5)]">{m().era.companyName}</div>
+              <div class="text-[11px] text-fuchsia-300 font-mono tracking-wider uppercase mb-3 opacity-90">{m().era.roleTitle} // {m().era.timeframe}</div>
+              <div class="text-xs text-slate-300 font-sans leading-relaxed border-t border-slate-700/50 pt-3">{m().project.achievements[0]}</div>
             </div>
           )}
         </Show>
       </HUDOverlay>
 
       <Show when={gameComplete()}>
-        <div class="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
-          <div class="bg-slate-800 rounded-lg p-8 w-[min(28rem,calc(100vw-2rem))] mx-4 text-center">
-            <div class="text-4xl mb-4">🎉</div>
-            <h2 class="text-2xl font-bold font-mono text-cyan-400 mb-2">Career Complete!</h2>
-            <p class="text-slate-300 font-mono text-sm mb-6">
-              You collected all milestones across your career track.
+        <div class="absolute inset-0 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm z-50">
+          <div class="bg-slate-900/90 border-t-2 border-fuchsia-500 rounded-2xl p-10 w-[min(28rem,calc(100vw-2rem))] mx-4 text-center shadow-[0_10px_40px_rgba(217,70,239,0.2)]">
+            <div class="text-5xl mb-6">🏁</div>
+            <h2 class="text-3xl font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-fuchsia-500 mb-2 tracking-tight">RUN COMPLETE</h2>
+            <p class="text-slate-400 font-sans text-sm mb-8 leading-relaxed">
+              All milestones acquired. Your career track synchronization is 100%.
             </p>
-            <div class="text-3xl font-mono text-cyan-300 mb-6">{hudXp()} XP</div>
+            <div class="text-4xl font-mono text-cyan-300 mb-8 drop-shadow-[0_0_8px_rgba(34,211,238,0.6)]">
+              {String(hudXp()).padStart(5, '0')} <span class="text-sm text-slate-500">PTS</span>
+            </div>
             <button
-              class="px-6 py-3 bg-cyan-600 hover:bg-cyan-700 rounded-lg font-mono text-sm transition-colors"
+              class="px-8 py-3 bg-fuchsia-600/20 hover:bg-fuchsia-600/40 border border-fuchsia-500/50 text-fuchsia-200 rounded-full font-mono text-sm tracking-widest transition-all hover:shadow-[0_0_20px_rgba(217,70,239,0.3)] hover:-translate-y-0.5 active:translate-y-0"
               onClick={() => setActiveRoute('portal')}
             >
-              Back to Menu
+              RETURN TO NEXUS
             </button>
           </div>
         </div>

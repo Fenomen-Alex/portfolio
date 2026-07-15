@@ -7,7 +7,6 @@ import { STRATEGIC_CAREER_DATA } from '../store/careerData';
 export class Mode2NovelEngine {
   private engine: EngineCore;
   private assets: AssetManager;
-  private avatar!: Container;
   private speechBubble!: Container | null;
   private uiElements: Container[] = [];
   private currentEraIndex = 0;
@@ -47,143 +46,15 @@ export class Mode2NovelEngine {
     const stage = this.sceneCon;
     const { width, height } = this.engine.app.screen;
 
-    const bgSprite = new Sprite(EngineCore.getTexture('/images/office-interior.jpg'));
+    const bgSprite = new Sprite(EngineCore.getTexture('/images/developer_office.jpg'));
     bgSprite.width = width;
     bgSprite.height = height;
-    bgSprite.alpha = 0.5;
     stage.addChild(bgSprite);
 
     const vignette = new Graphics();
     vignette.rect(0, 0, width, height);
     vignette.fill({ color: 0x0a0a1a, alpha: 0.2 });
     stage.addChild(vignette);
-
-    const deskY = height * 0.69;
-    const deskW = width * 0.72;
-    const deskX = (width - deskW) / 2;
-    const deskH = height * 0.09;
-
-    const deskTop = new Graphics();
-    deskTop.rect(deskX, deskY, deskW, deskH);
-    deskTop.fill({ color: 0x4a2e1b });
-    stage.addChild(deskTop);
-
-    for (let g = 0; g < 5; g++) {
-      const grain = new Graphics();
-      grain.rect(deskX, deskY + 4 + g * (deskH / 5), deskW, 1);
-      grain.fill({ color: 0x5c3a22, alpha: 0.2 + g * 0.05 });
-      stage.addChild(grain);
-    }
-
-    const deskEdge = new Graphics();
-    deskEdge.rect(deskX, deskY, deskW, 2);
-    deskEdge.fill({ color: 0x6b4226, alpha: 0.7 });
-    stage.addChild(deskEdge);
-
-    const deskFront = new Graphics();
-    deskFront.rect(deskX, deskY + deskH, deskW, height * 0.035);
-    deskFront.fill({ color: 0x2a1a0e });
-    stage.addChild(deskFront);
-
-    const deskBelow = new Graphics();
-    deskBelow.rect(0, deskY + deskH + height * 0.035, width, height - deskY - deskH - height * 0.035);
-    deskBelow.fill({ color: 0x1a0e06 });
-    stage.addChild(deskBelow);
-
-    const avatarSize = Math.min(200, Math.max(120, height * 0.2));
-    const avatarY = deskY + 12;
-    const avatarX = width * 0.5;
-
-    this.avatar = this.assets.createDeveloperAvatarCloseUp(avatarSize);
-    this.avatar.x = avatarX;
-    this.avatar.y = avatarY;
-    stage.addChild(this.avatar);
-
-    const avatarLight = new Graphics();
-    avatarLight.circle(avatarX, avatarY - 30, 100);
-    avatarLight.fill({ color: 0x22d3ee, alpha: 0.015 });
-    stage.addChild(avatarLight);
-
-    const laptopW = Math.min(130, Math.max(80, width * 0.14));
-    const laptopH = Math.min(82, Math.max(50, laptopW * 0.63));
-    const laptopX = deskX + deskW * 0.08;
-    const laptopY = deskY - laptopH * 0.5 + 6;
-
-    const lid = new Graphics();
-    lid.roundRect(laptopX, laptopY, laptopW, laptopH * 0.52, 4);
-    lid.fill({ color: 0x0f172a });
-    lid.stroke({ width: 1, color: 0x334155 });
-    stage.addChild(lid);
-
-    const screenBg = new Graphics();
-    screenBg.roundRect(laptopX + 5, laptopY + 5, laptopW - 10, laptopH * 0.42, 2);
-    screenBg.fill({ color: 0x020617 });
-    stage.addChild(screenBg);
-
-    const slx = laptopX + 10;
-    const sly = laptopY + 10;
-    for (let i = 0; i < 5; i++) {
-      const cl = new Graphics();
-      const cw = 16 + (i % 3) * 10;
-      cl.rect(slx, sly + i * 7, cw, 2);
-      cl.fill({ color: [0x22d3ee, 0x3b82f6, 0x10b981, 0xf59e0b, 0x8b5cf6][i], alpha: 0.3 });
-      stage.addChild(cl);
-    }
-
-    const base = new Graphics();
-    base.rect(laptopX - 2, laptopY + laptopH * 0.52 - 2, laptopW + 4, laptopH * 0.48 + 4);
-    base.fill({ color: 0x1e1e2e });
-    stage.addChild(base);
-
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < 11; col++) {
-        const key = new Graphics();
-        key.rect(laptopX + 4 + col * 11, laptopY + laptopH * 0.52 + 2 + row * 7, 9, 5);
-        key.fill({ color: 0x2e2e3e, alpha: 0.7 });
-        stage.addChild(key);
-      }
-    }
-
-    const duckX = deskX + deskW * 0.85;
-    const duckY = deskY + deskH * 0.3;
-
-    const duckBody = new Graphics();
-    duckBody.ellipse(duckX, duckY + 6, 12, 9);
-    duckBody.fill({ color: 0xfbbf24 });
-    stage.addChild(duckBody);
-
-    const duckHead = new Graphics();
-    duckHead.circle(duckX + 8, duckY - 4, 8);
-    duckHead.fill({ color: 0xfbbf24 });
-    stage.addChild(duckHead);
-
-    const duckEye = new Graphics();
-    duckEye.circle(duckX + 10, duckY - 5, 2);
-    duckEye.fill({ color: 0x000000 });
-    stage.addChild(duckEye);
-
-    const duckEyeShine = new Graphics();
-    duckEyeShine.circle(duckX + 11, duckY - 6, 0.7);
-    duckEyeShine.fill({ color: 0xffffff, alpha: 0.8 });
-    stage.addChild(duckEyeShine);
-
-    const duckBeak = new Graphics();
-    duckBeak.moveTo(duckX + 15, duckY - 3);
-    duckBeak.lineTo(duckX + 22, duckY);
-    duckBeak.lineTo(duckX + 15, duckY + 3);
-    duckBeak.closePath();
-    duckBeak.fill({ color: 0xf97316 });
-    stage.addChild(duckBeak);
-
-    const duckWing = new Graphics();
-    duckWing.ellipse(duckX - 2, duckY + 4, 8, 6);
-    duckWing.fill({ color: 0xf59e0b, alpha: 0.6 });
-    stage.addChild(duckWing);
-
-    const duckShadow = new Graphics();
-    duckShadow.ellipse(duckX, duckY + 16, 14, 3);
-    duckShadow.fill({ color: 0x000000, alpha: 0.15 });
-    stage.addChild(duckShadow);
 
     this.companyText = new Text({
       text: '',
@@ -214,8 +85,6 @@ export class Mode2NovelEngine {
 
     const particles = this.assets.createAmbientParticles(width, height, this.engine.app.ticker);
     stage.addChild(particles);
-
-    this.assets.createAvatarIdleAnimation(this.avatar, this.engine.app.ticker, 2.5, 2);
   }
 
   private handleResize = (): void => {
